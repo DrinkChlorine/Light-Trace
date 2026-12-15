@@ -2,7 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07090d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <title>光迹 · 光学沙盘</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230d121a'/%3E%3Cpath d='M12 4 20 19H4L12 4Z' fill='none' stroke='%23ffc76b' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -30,6 +35,8 @@
   body{
     margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
     overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
   }
   button,input,select{font-family:inherit}
   button{color:inherit}
@@ -95,7 +102,7 @@
   #panelToggle{display:none}
 
   /* ---------- layout ---------- */
-  .workspace{flex:1 1 auto;display:flex;min-height:0;position:relative}
+  .workspace{flex:1 1 auto;display:flex;min-height:0;position:relative;overflow:hidden}
   .toolbar{
     width:78px;flex:0 0 auto;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;
     border-right:1px solid var(--line);background:linear-gradient(180deg,#0b0f15,#080b10);z-index:6;
@@ -326,18 +333,116 @@
     .toolbar{width:66px;padding-left:5px;padding-right:5px}
     .tool{width:52px}
   }
-  @media (max-width:640px){
-    .topbar{padding:0 10px;height:58px;gap:8px}
-    .brand{min-width:0}
-    .brand-title{font-size:13px}
-    .brand-title span{display:none}
-    .logo{width:34px;height:34px}
-    .top-actions .btn.ghost{display:none}
-    .top-actions .btn.primary{padding:7px 10px}
-    .toolbar{width:58px}
-    .tool{width:46px;height:52px;font-size:8.5px}
-    .inspector{width:min(310px,88vw)}
+
+  /* =========================================================
+     mobile: portrait & small screens — tool rail moves to the
+     bottom, the inspector becomes a bottom sheet
+     ========================================================= */
+  @media (max-width:760px){
+    .app{min-height:0}
+    .topbar{
+      height:calc(50px + env(safe-area-inset-top));
+      padding:env(safe-area-inset-top) 8px 0;gap:6px;
+    }
+    .brand{min-width:0;gap:8px}
+    .logo{width:28px;height:28px;border-radius:8px}
+    .logo svg{width:16px;height:16px}
+    .brand-title{font-size:12.5px;letter-spacing:.05em}
+    .brand-sub,.brand-title span,.top-center{display:none}
+    .top-actions{gap:6px}
+    .top-actions .btn{display:none}
+    .top-actions #fitViewBtn,.top-actions #exampleBtn,.top-actions #resetBtn{
+      display:inline-flex;padding:6px 8px;font-size:10.5px;border-radius:8px;flex:0 0 auto;
+    }
+    #panelToggle{display:grid}
+
+    .workspace{flex-direction:column;overflow:hidden}
+    .stage{
+      order:1;min-height:0;
+      /* keep the drawing area clear of the notch on landscape phones */
+      padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
+    }
+    .toolbar{
+      order:2;width:auto;flex:0 0 auto;flex-direction:row;align-items:stretch;
+      border-right:0;border-top:1px solid var(--line);
+      padding:5px 6px calc(5px + env(safe-area-inset-bottom));gap:2px;
+      overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    }
+    .toolbar::-webkit-scrollbar{display:none}
+    .tool-label,.tool-keys,.tool-spacer{display:none}
+    .tool{
+      flex:1 1 0;width:auto;min-width:54px;height:46px;margin:0;border-radius:10px;
+      font-size:8.5px;gap:3px;
+    }
+    .tool svg{width:17px;height:17px}
+    .tool.active::after{
+      left:50%;top:0;margin-top:0;margin-left:-9px;width:18px;height:2px;
+    }
+
+    .stage-badge{left:8px;top:8px;font-size:8.5px;padding:5px 8px}
+    .stage-hint{
+      font-size:8.5px;bottom:10px;max-width:92vw;white-space:normal;
+      text-align:center;line-height:1.55;padding:6px 10px;
+    }
+
+    /* bottom sheet */
+    .inspector{
+      position:absolute;left:0;right:0;top:auto;bottom:0;width:auto;height:auto;
+      max-height:min(70vh,620px);
+      border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;
+      transform:translateY(104%);
+      transition:transform .26s cubic-bezier(.22,.7,.25,1);
+      box-shadow:0 -22px 50px rgba(0,0,0,.5);
+      padding:8px 12px calc(14px + env(safe-area-inset-bottom));
+      z-index:30;
+    }
+    .inspector.open{transform:none}
+    .inspector::before{
+      content:"";position:sticky;top:-8px;display:block;width:42px;height:4px;border-radius:3px;
+      background:rgba(255,255,255,.2);margin:2px auto 10px;
+    }
+    /* bigger touch targets inside the sheet */
+    .seg button{padding:9px 5px}
+    .shape-btn{height:56px}
+    .btn{padding:10px 13px}
+    .row-actions .btn{padding:10px 6px}
+    input[type=range]{height:26px}
+
+    .statusbar{
+      height:calc(22px + env(safe-area-inset-bottom));
+      padding:0 10px env(safe-area-inset-bottom);
+      font-size:8.5px;gap:8px;
+    }
     .status-right span:nth-child(2),.status-right span:nth-child(3){display:none}
+  }
+
+  @media (max-width:430px){
+    .brand-title{font-size:11.5px;letter-spacing:.02em}
+    .top-actions{gap:4px}
+    .top-actions #fitViewBtn,.top-actions #exampleBtn,.top-actions #resetBtn{
+      padding:6px 6px;font-size:10px;
+    }
+  }
+  @media (max-width:359px){
+    .brand-title{display:none}
+    .top-actions #exampleBtn{display:none}
+  }
+
+  /* landscape phones: the rail is more useful on the left than at the bottom */
+  @media (max-height:520px) and (min-width:600px){
+    .app{min-height:0}
+    .workspace{flex-direction:row}
+    .stage{order:1}
+    .toolbar{
+      order:0;flex-direction:column;width:64px;border-top:0;border-right:1px solid var(--line);
+      padding:6px 4px;overflow:visible;
+    }
+    .tool{width:54px;height:42px;flex:0 0 auto;margin-bottom:4px}
+    .tool.active::after{left:-6px;top:50%;margin-top:-9px;margin-left:0;width:2px;height:18px}
+    .tool-label,.tool-keys,.tool-spacer{display:none}
+    .topbar{height:calc(44px + env(safe-area-inset-top))}
+    .statusbar{height:20px}
+    .inspector{max-height:calc(100vh - 44px)}
   }
 </style>
 </head>
@@ -633,7 +738,7 @@
             <span class="track"></span>
           </label>
         </div>
-        <p class="hint">滚轮缩放画面，左键拖空白处平移。开启边界后光线会在房间边缘被吸收。</p>
+        <p class="hint" id="boundsHint">滚轮缩放画面，左键拖空白处平移。开启边界后光线会在房间边缘被吸收。</p>
       </section>
 
       <section class="panel tips">
@@ -753,12 +858,38 @@
     fpsStart: 0,
     staticDirty: true,
     beamsDirty: true,
+    lastZoomShown: -1,
     showWalls: false,
     bounded: false
   };
 
   let bodies = [];
   let roomPtsCache = null;
+
+  /* touch devices get fatter hit targets and chunkier handles */
+  const mqCoarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
+  let COARSE = !!(mqCoarse && mqCoarse.matches);
+  let hitBoost = 1;        /* set from pointerType on pointerdown */
+  const HANDLE_UI = () => (COARSE ? 1.55 : 1);
+  let mobileCopyDone = false;
+
+  /* 桌面文案里的「滚轮 / 左键」在触屏上没有意义，换成触摸措辞。
+     用真实的 touch 事件触发，比 matchMedia 可靠（混合设备、模拟器都能覆盖）。 */
+  function applyMobileCopy() {
+    if (mobileCopyDone) return;
+    mobileCopyDone = true;
+    const hint = $('#stageHint');
+    if (hint) hint.textContent = '双指缩放 · 单指拖动物体 · 双击空白复位';
+    const bh = $('#boundsHint');
+    if (bh) bh.textContent = '双指捏合缩放画面，双指拖动平移。开启边界后光线会在房间边缘被吸收。';
+    const tip = document.querySelector('.tips ul');
+    if (tip) {
+      tip.querySelectorAll('li').forEach(li => {
+        if (li.innerHTML.indexOf('滚轮') >= 0) li.remove();
+      });
+      tip.insertAdjacentHTML('afterbegin', '<li><b>双指</b>捏合缩放（同时可拖动平移），<b>双击空白处</b>回到初始视图。</li>');
+    }
+  }
 
   /* =========================================================
      geometry helpers
@@ -2093,6 +2224,7 @@
     const obj = getSelected();
     if (!obj) return;
     const inv = visibleInv();
+    const ui = HANDLE_UI();
     const t = state.time;
     ctx.save();
 
@@ -2127,7 +2259,7 @@
         ctx.strokeStyle = 'rgba(255,199,107,.95)';
         ctx.lineWidth = 1.5 * inv;
         ctx.beginPath();
-        ctx.arc(wp.x, wp.y, 4.6 * inv, 0, TAU);
+        ctx.arc(wp.x, wp.y, 4.6 * inv * ui, 0, TAU);
         ctx.fill();
         ctx.stroke();
       }
@@ -2142,7 +2274,7 @@
         ctx.strokeStyle = 'rgba(255,199,107,.9)';
         ctx.lineWidth = 1.3 * inv;
         ctx.beginPath();
-        const s = 3.6 * inv;
+        const s = 3.6 * inv * ui;
         ctx.rect(wp.x - s, wp.y - s, s * 2, s * 2);
         ctx.fill();
         ctx.stroke();
@@ -2161,7 +2293,7 @@
     ctx.strokeStyle = 'rgba(255,199,107,.9)';
     ctx.lineWidth = 1.4 * inv;
     ctx.beginPath();
-    ctx.arc(rotPos.x, rotPos.y, 4.5 * inv, 0, TAU);
+    ctx.arc(rotPos.x, rotPos.y, 4.5 * inv * ui, 0, TAU);
     ctx.fill();
     ctx.stroke();
 
@@ -2299,11 +2431,12 @@
      ========================================================= */
   function shapeHit(obj, x, y) {
     const inv = visibleInv();
+    const r = hitBoost;
     if (obj.hollow && obj.innerWorld && pointInPoly(x, y, obj.innerWorld)) {
-      return pointToPolyDistance(x, y, obj.worldPts) < 11 * inv ||
-             pointToPolyDistance(x, y, obj.innerWorld) < 11 * inv;
+      return pointToPolyDistance(x, y, obj.worldPts) < 11 * inv * r ||
+             pointToPolyDistance(x, y, obj.innerWorld) < 11 * inv * r;
     }
-    return pointInPoly(x, y, obj.worldPts) || pointToPolyDistance(x, y, obj.worldPts) < 9 * inv;
+    return pointInPoly(x, y, obj.worldPts) || pointToPolyDistance(x, y, obj.worldPts) < 9 * inv * r;
   }
 
   function pickObject(x, y) {
@@ -2311,7 +2444,7 @@
     for (let i = state.objects.length - 1; i >= 0; i--) {
       const obj = state.objects[i];
       if (obj.type === 'emitter') {
-        if (dist(x, y, obj.x, obj.y) < 19 * inv) return obj;
+        if (dist(x, y, obj.x, obj.y) < 19 * inv * hitBoost) return obj;
       } else {
         if (shapeHit(obj, x, y)) return obj;
       }
@@ -2322,7 +2455,7 @@
   function handleAt(obj, x, y) {
     if (!obj) return null;
     const inv = visibleInv();
-    const r = 10 * inv;
+    const r = 10 * inv * hitBoost;
     if (obj.type === 'emitter') {
       const h = emitterHandlePos(obj);
       if (dist(x, y, h.x, h.y) <= r) return { type: 'emitterAngle' };
@@ -2349,9 +2482,86 @@
     return null;
   }
 
+  /* ---------------------------------------------------------
+     multi-touch: two fingers pinch-zoom and pan at the same time
+     --------------------------------------------------------- */
+  const activePointers = new Map();
+  let pinch = null;
+  let lastTap = null;
+  let suppressUntilClear = false;
+
+  function pointerMean() {
+    let x = 0, y = 0;
+    for (const p of activePointers.values()) { x += p.x; y += p.y; }
+    const n = Math.max(1, activePointers.size);
+    return { x: x / n, y: y / n };
+  }
+
+  function pointerSpread() {
+    const pts = [...activePointers.values()];
+    let sum = 0, pairs = 0;
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        sum += Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+        pairs++;
+      }
+    }
+    return pairs ? sum / pairs : 0;
+  }
+
+  function beginPinch() {
+    const v = state.view;
+    const rect = canvas.getBoundingClientRect();
+    const m = pointerMean();
+    pinch = {
+      d0: Math.max(1, pointerSpread()),
+      zoom0: v.zoom,
+      scale0: v.scale,
+      /* world point that sits under the gesture midpoint right now */
+      wx: (m.x - rect.left - v.cw / 2 - v.ox) / v.scale,
+      wy: (m.y - rect.top - v.ch / 2 - v.oy) / v.scale
+    };
+    state.drag = null;
+    canvas.style.cursor = 'grabbing';
+    hideStageHint();
+  }
+
+  function updatePinch() {
+    if (!pinch) return;
+    const v = state.view;
+    const rect = canvas.getBoundingClientRect();
+    const m = pointerMean();
+    const d = Math.max(1, pointerSpread());
+    const zoom = clamp(pinch.zoom0 * (d / pinch.d0), 0.15, 12);
+    v.zoom = zoom;
+    v.scale = v.fitScale * zoom;
+    /* keep the grabbed world point glued to the moving midpoint → pan + zoom together */
+    v.ox = (m.x - rect.left) - v.cw / 2 - pinch.wx * v.scale;
+    v.oy = (m.y - rect.top) - v.ch / 2 - pinch.wy * v.scale;
+    state.staticDirty = true;
+    state.beamsDirty = true;
+  }
+
   function onPointerDown(ev) {
     if (ev.button !== undefined && ev.button !== 0) return;
-    canvas.setPointerCapture(ev.pointerId);
+    if (ev.pointerType === 'touch') { COARSE = true; applyMobileCopy(); }
+    /* 手机上属性面板是底部抽屉，碰画面就收起来，免得挡住半个屏幕 */
+    const insp = $('#inspector');
+    if (insp && insp.classList.contains('open') && window.innerWidth <= 760) {
+      insp.classList.remove('open');
+    }
+    hitBoost = ev.pointerType === 'touch' ? 2.2 : 1;
+    try { canvas.setPointerCapture(ev.pointerId); } catch (_) {}
+    activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+    if (activePointers.size >= 2) {
+      /* a second finger always means "gesture": cancel any object drag that started */
+      suppressUntilClear = true;
+      beginPinch();
+      return;
+    }
+    if (suppressUntilClear) return;
+
     const p = worldFromEvent(ev);
     hideStageHint();
 
@@ -2417,6 +2627,14 @@
   }
 
   function onPointerMove(ev) {
+    /* keep the hit radius in sync with the device that is actually being used
+       (hybrid laptops switch between a trackpad and a touchscreen) */
+    hitBoost = ev.pointerType === 'touch' ? 2.2 : 1;
+    if (activePointers.has(ev.pointerId)) {
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    }
+    if (pinch && activePointers.size >= 2) { updatePinch(); return; }
+
     const p = worldFromEvent(ev);
     const drag = state.drag;
     if (!drag) {
@@ -2477,11 +2695,33 @@
   }
 
   function onPointerUp(ev) {
+    activePointers.delete(ev.pointerId);
+    if (activePointers.size < 2) pinch = null;
+    const gestureEnded = suppressUntilClear;
+    if (activePointers.size === 0) suppressUntilClear = false;
+
     if (state.drag) {
       state.drag = null;
       canvas.style.cursor = 'default';
     }
     try { canvas.releasePointerCapture(ev.pointerId); } catch (_) {}
+
+    /* a pinch/pan gesture must never also register as a tap */
+    if (gestureEnded) return;
+    registerTap(ev);
+  }
+
+  /* double-tap on empty space = back to the fitted view (touch equivalent of dblclick) */
+  function registerTap(ev) {
+    if (ev.pointerType !== 'touch') { lastTap = null; return; }
+    const now = Date.now();
+    const prev = lastTap;
+    lastTap = { t: now, x: ev.clientX, y: ev.clientY };
+    if (prev && now - prev.t < 340 && Math.hypot(ev.clientX - prev.x, ev.clientY - prev.y) < 32) {
+      lastTap = null;
+      const p = worldFromEvent(ev);
+      if (!pickObject(p.x, p.y)) resetView();
+    }
   }
 
   function updateCursor(p) {
@@ -2990,6 +3230,28 @@
     if (window.ResizeObserver) {
       new ResizeObserver(() => resize()).observe(stage);
     }
+    /* mobile browsers resize the viewport when the URL bar hides/shows */
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => resize());
+      window.visualViewport.addEventListener('scroll', () => resize());
+    }
+    /* never leave a pinch half-finished when the tab loses focus */
+    const clearGestures = () => {
+      activePointers.clear();
+      pinch = null;
+      suppressUntilClear = false;
+      lastTap = null;
+      if (state.drag) { state.drag = null; canvas.style.cursor = 'default'; }
+    };
+    window.addEventListener('blur', clearGestures);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearGestures();
+    });
+    if (mqCoarse) {
+      const onCoarse = (e) => { COARSE = !!e.matches; state.staticDirty = true; };
+      if (mqCoarse.addEventListener) mqCoarse.addEventListener('change', onCoarse);
+      else if (mqCoarse.addListener) mqCoarse.addListener(onCoarse);
+    }
   }
 
   /* =========================================================
@@ -3013,6 +3275,14 @@
       if (state.staticDirty) renderStaticLayers();
       updateParticles(dt);
       draw();
+
+      /* zoom % is the only read-out on phones, so keep it live while pinching
+         (the trace only refreshes the status bar when the scene itself changes) */
+      const zp = Math.round(state.view.zoom * 100);
+      if (zp !== state.lastZoomShown) {
+        state.lastZoomShown = zp;
+        updateStats();
+      }
     } catch (err) {
       ctx = mainCtx;
       if (!state.loopErrorShown) {
@@ -3038,6 +3308,7 @@
   bindUI();
   resetScene();
   resize();
+  if (COARSE) applyMobileCopy();
   state.dirty = true;
   requestAnimationFrame(loop);
 })();
