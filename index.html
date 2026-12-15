@@ -1,0 +1,3046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光迹 · 光学沙盘</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230d121a'/%3E%3Cpath d='M12 4 20 19H4L12 4Z' fill='none' stroke='%23ffc76b' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#07090d;
+    --bg-2:#0a0d13;
+    --panel:#0d121a;
+    --panel-2:#111823;
+    --line:rgba(255,255,255,.075);
+    --line-strong:rgba(255,255,255,.14);
+    --text:#e9eef7;
+    --muted:#8b95a8;
+    --dim:#596477;
+    --accent:#ffc76b;
+    --accent-soft:rgba(255,199,107,.12);
+    --accent-line:rgba(255,199,107,.3);
+    --cyan:#7bd6ff;
+    --danger:#ff7d7d;
+    --radius:14px;
+    --shadow:0 18px 40px rgba(0,0,0,.35);
+    --font:"Inter","SF Pro Display","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  button,input,select{font-family:inherit}
+  button{color:inherit}
+  .app{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:520px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    height:64px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    gap:18px;padding:0 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(17,23,32,.97),rgba(9,12,17,.96));
+    position:relative;z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:210px}
+  .logo{
+    width:37px;height:37px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(150deg,#1a2432,#0a0e14);
+    border:1px solid rgba(255,199,107,.28);
+    box-shadow:0 0 26px rgba(255,199,107,.09),inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .brand-title{font-size:15px;font-weight:650;letter-spacing:.14em;line-height:1.1}
+  .brand-title span{
+    color:var(--accent);font-size:9px;font-weight:500;letter-spacing:.24em;
+    margin-left:7px;vertical-align:1px;opacity:.85;
+  }
+  .brand-sub{font-size:9px;color:var(--dim);letter-spacing:.18em;margin-top:4px}
+  .top-center{display:flex;align-items:center;gap:9px;flex:1;justify-content:center}
+  .stat-pill{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:8px;
+    border:1px solid var(--line);background:rgba(255,255,255,.025);
+    color:var(--muted);font-size:10px;letter-spacing:.06em;white-space:nowrap;
+  }
+  .stat-pill b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+  .stat-pill .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 9px rgba(255,199,107,.8);
+  }
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .btn{
+    border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--text);
+    border-radius:9px;padding:8px 13px;font-size:11.5px;letter-spacing:.04em;cursor:pointer;
+    transition:background .18s ease,border-color .18s ease,transform .18s ease,color .18s ease;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+  }
+  .btn:hover{background:rgba(255,255,255,.06);border-color:var(--line-strong)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{
+    background:linear-gradient(180deg,#ffda93,#edb14b);color:#1c1305;border-color:transparent;
+    font-weight:650;box-shadow:0 5px 20px rgba(255,184,72,.18);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#ffe1a4,#f5bb56)}
+  .btn.ghost{background:transparent}
+  .btn.tiny{padding:6px 9px;font-size:10.5px;border-radius:7px}
+  .btn.danger{color:#ffb0b0;border-color:rgba(255,110,110,.18);background:rgba(255,90,90,.055)}
+  .btn.danger:hover{background:rgba(255,90,90,.12)}
+  .btn svg{width:14px;height:14px;flex:0 0 auto}
+  .icon-btn{
+    width:32px;height:32px;border-radius:8px;border:1px solid var(--line);
+    background:rgba(255,255,255,.025);display:grid;place-items:center;cursor:pointer;color:var(--muted);
+    transition:.18s ease;
+  }
+  .icon-btn:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .icon-btn svg{width:15px;height:15px}
+  #panelToggle{display:none}
+
+  /* ---------- layout ---------- */
+  .workspace{flex:1 1 auto;display:flex;min-height:0;position:relative}
+  .toolbar{
+    width:78px;flex:0 0 auto;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;
+    border-right:1px solid var(--line);background:linear-gradient(180deg,#0b0f15,#080b10);z-index:6;
+  }
+  .tool-label{
+    font-size:8px;letter-spacing:.24em;color:var(--dim);margin-bottom:10px;text-transform:uppercase;
+  }
+  .tool{
+    width:56px;height:58px;margin-bottom:6px;border-radius:12px;border:1px solid transparent;
+    background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:4px;font-size:9.5px;letter-spacing:.04em;cursor:pointer;
+    position:relative;transition:background .18s,border-color .18s,color .18s;
+  }
+  .tool svg{width:20px;height:20px;stroke-width:1.55}
+  .tool:hover{background:rgba(255,255,255,.045);color:var(--text)}
+  .tool.active{
+    background:linear-gradient(180deg,rgba(255,199,107,.13),rgba(255,199,107,.055));
+    border-color:rgba(255,199,107,.27);color:var(--accent);
+    box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .tool.active::after{
+    content:"";position:absolute;left:-11px;top:50%;width:2px;height:20px;margin-top:-10px;
+    border-radius:2px;background:var(--accent);box-shadow:0 0 10px rgba(255,199,107,.7);
+  }
+  .tool-spacer{flex:1}
+  .tool-keys{
+    font-size:8.5px;color:var(--dim);letter-spacing:.18em;writing-mode:vertical-rl;
+    text-orientation:mixed;opacity:.75;padding-bottom:4px;
+  }
+  .stage{
+    flex:1 1 auto;min-width:0;position:relative;overflow:hidden;background:#05070b;
+    isolation:isolate;
+  }
+  .stage::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(0,0,0,.45) 100%);
+  }
+  #canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+  .stage-badge{
+    position:absolute;left:18px;top:16px;z-index:3;display:flex;align-items:center;gap:8px;
+    padding:7px 11px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(8,12,18,.66);backdrop-filter:blur(12px);
+    font-size:9.5px;color:var(--muted);letter-spacing:.1em;pointer-events:none;
+  }
+  .stage-badge .led{
+    width:5px;height:5px;border-radius:50%;background:var(--cyan);
+    box-shadow:0 0 8px rgba(123,214,255,.75);
+  }
+  .stage-hint{
+    position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;
+    padding:7px 13px;border-radius:20px;border:1px solid var(--line);
+    background:rgba(8,12,18,.62);backdrop-filter:blur(10px);
+    color:var(--dim);font-size:9.5px;letter-spacing:.08em;pointer-events:none;
+    white-space:nowrap;transition:opacity .4s ease;
+  }
+  .inspector{
+    width:332px;flex:0 0 auto;overflow-y:auto;overflow-x:hidden;padding:13px;
+    border-left:1px solid var(--line);background:linear-gradient(180deg,#0a0e14,#080b10);z-index:8;
+  }
+  .inspector::-webkit-scrollbar{width:7px}
+  .inspector::-webkit-scrollbar-thumb{background:#202836;border-radius:8px}
+  .inspector::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- panels ---------- */
+  .panel{
+    background:linear-gradient(180deg,rgba(17,23,33,.92),rgba(11,16,23,.92));
+    border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:11px;
+    box-shadow:0 10px 26px rgba(0,0,0,.16);
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-bottom:11px;color:var(--muted);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  }
+  .panel-head .mono{color:var(--dim);letter-spacing:.05em;font-variant-numeric:tabular-nums;text-transform:none}
+  .kicker{font-size:8.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+  .sel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .sel-title{font-size:13px;font-weight:600;letter-spacing:.03em;margin-top:3px;display:flex;align-items:center;gap:8px}
+  .sel-badge{
+    font-size:8.5px;letter-spacing:.09em;padding:3px 6px;border-radius:5px;
+    border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.025);
+    text-transform:uppercase;font-weight:500;
+  }
+  .sel-id{font-size:9px;color:var(--dim);font-variant-numeric:tabular-nums;margin-top:2px}
+  .empty-state{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:9px;padding:16px 8px 14px;text-align:center;color:var(--dim);
+  }
+  .empty-state .empty-glyph{
+    width:42px;height:42px;border-radius:12px;border:1px dashed rgba(255,255,255,.12);
+    display:grid;place-items:center;color:#485365;background:rgba(255,255,255,.015);
+  }
+  .empty-state p{margin:0;font-size:10.5px;line-height:1.6;letter-spacing:.03em}
+  .empty-state b{color:var(--muted);font-weight:500}
+
+  .seg{
+    display:flex;gap:3px;padding:3px;background:#080c12;border:1px solid var(--line);border-radius:9px;
+  }
+  .seg button{
+    flex:1;min-width:0;border:0;background:transparent;color:var(--muted);font-size:11px;
+    padding:7px 5px;border-radius:6px;cursor:pointer;transition:.16s ease;letter-spacing:.03em;
+  }
+  .seg button:hover{color:var(--text);background:rgba(255,255,255,.035)}
+  .seg button.active{
+    background:linear-gradient(180deg,rgba(255,199,107,.16),rgba(255,199,107,.08));
+    color:var(--accent);box-shadow:inset 0 0 0 1px rgba(255,199,107,.18);
+  }
+  .seg.small button{font-size:10px;padding:6px 4px}
+
+  .shape-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .shape-btn{
+    border:1px solid var(--line);background:rgba(255,255,255,.018);border-radius:8px;
+    min-width:0;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;color:var(--muted);font-size:8.5px;letter-spacing:.02em;cursor:pointer;transition:.16s ease;
+    padding:4px 1px;
+  }
+  .shape-btn svg{width:16px;height:16px;stroke-width:1.4}
+  .shape-btn:hover{background:rgba(255,255,255,.05);color:var(--text)}
+  .shape-btn.active{
+    border-color:var(--accent-line);background:rgba(255,199,107,.09);color:var(--accent);
+  }
+  .room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .room-grid .shape-btn{height:44px}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-top:11px;min-width:0}
+  .field > label{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    color:var(--muted);font-size:10px;letter-spacing:.04em;
+  }
+  .field output{color:var(--text);font-size:10px;font-variant-numeric:tabular-nums;letter-spacing:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .grid2 .field{margin-top:9px}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:17px;background:transparent;
+    cursor:pointer;margin:0;padding:0;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:3px;border-radius:3px;background:#202938;border:0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:11px;height:11px;border-radius:50%;
+    background:var(--accent);margin-top:-4px;border:0;
+    box-shadow:0 0 0 3px rgba(255,199,107,.11),0 2px 6px rgba(0,0,0,.45);
+  }
+  input[type=range]:disabled{opacity:.35;cursor:default}
+  input[type=range]:focus{outline:none}
+  input[type=range]:focus::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(255,199,107,.18)}
+  select{
+    width:100%;appearance:none;border:1px solid var(--line);background:#080c12;color:var(--text);
+    border-radius:8px;padding:8px 28px 8px 9px;font-size:11px;cursor:pointer;outline:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%;
+    background-size:4px 4px,4px 4px;background-repeat:no-repeat;
+  }
+  select:focus{border-color:var(--accent-line)}
+
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+  .switch-row.is-disabled{opacity:.42}
+  .switch-row .switch-label{display:flex;flex-direction:column;gap:2px}
+  .switch-row .switch-label b{font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.04em}
+  .switch-row .switch-label small{font-size:8.5px;color:var(--dim);letter-spacing:.02em}
+  .switch{position:relative;width:36px;height:20px;flex:0 0 auto;display:block;cursor:pointer}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .switch .track{
+    position:absolute;inset:0;border-radius:20px;background:#1a2230;border:1px solid var(--line);
+    transition:.2s ease;
+  }
+  .switch .track::after{
+    content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;
+    background:#68758a;transition:.2s ease;
+  }
+  .switch input:checked + .track{background:rgba(255,199,107,.2);border-color:var(--accent-line)}
+  .switch input:checked + .track::after{left:18px;background:var(--accent);box-shadow:0 0 9px rgba(255,199,107,.5)}
+
+  .swatches{display:flex;gap:8px;padding-top:2px}
+  .swatch{
+    width:22px;height:22px;border-radius:50%;border:2px solid transparent;background:var(--c);
+    cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.12);transition:.16s ease;
+  }
+  .swatch:hover{transform:scale(1.08)}
+  .swatch.active{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.14),0 0 12px var(--c)}
+  .quick-angles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:7px}
+  .quick-angles button{
+    border:1px solid var(--line);background:rgba(255,255,255,.018);border-radius:6px;
+    color:var(--dim);font-size:9px;padding:5px 2px;cursor:pointer;transition:.15s ease;
+  }
+  .quick-angles button:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .hint{
+    margin:9px 0 0;color:var(--dim);font-size:9px;line-height:1.65;letter-spacing:.02em;
+  }
+  .hint b{color:var(--muted);font-weight:500}
+  .row-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
+  .row-actions .btn{padding:8px 6px;font-size:10px}
+  .poly-tools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .divider{height:1px;background:var(--line);margin:12px 0 1px}
+  .tips ul{margin:0;padding-left:15px;color:var(--dim);font-size:9.5px;line-height:1.8}
+  .tips li::marker{color:#3c4657}
+  .tips b{color:var(--muted);font-weight:500}
+
+  /* ---------- status ---------- */
+  .statusbar{
+    height:30px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    gap:14px;padding:0 16px;border-top:1px solid var(--line);background:#070a0f;
+    font-size:9.5px;color:var(--dim);letter-spacing:.06em;z-index:10;
+  }
+  .status-left{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status-left .live{
+    width:5px;height:5px;border-radius:50%;background:#65e0a8;box-shadow:0 0 7px rgba(101,224,168,.7);
+    flex:0 0 auto;
+  }
+  .status-right{display:flex;gap:15px;white-space:nowrap}
+  .status-right b{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+
+  .hidden{display:none !important}
+  .mono{font-variant-numeric:tabular-nums}
+
+  @media (max-width:1180px){
+    .inspector{width:306px}
+    .brand-sub{display:none}
+  }
+  @media (max-width:940px){
+    .top-center{display:none}
+    #panelToggle{display:grid}
+    .inspector{
+      position:absolute;right:0;top:0;bottom:0;width:310px;transform:translateX(105%);
+      transition:transform .25s ease;box-shadow:-20px 0 50px rgba(0,0,0,.4);
+    }
+    .inspector.open{transform:none}
+    .toolbar{width:66px;padding-left:5px;padding-right:5px}
+    .tool{width:52px}
+  }
+  @media (max-width:640px){
+    .topbar{padding:0 10px;height:58px;gap:8px}
+    .brand{min-width:0}
+    .brand-title{font-size:13px}
+    .brand-title span{display:none}
+    .logo{width:34px;height:34px}
+    .top-actions .btn.ghost{display:none}
+    .top-actions .btn.primary{padding:7px 10px}
+    .toolbar{width:58px}
+    .tool{width:46px;height:52px;font-size:8.5px}
+    .inspector{width:min(310px,88vw)}
+    .status-right span:nth-child(2),.status-right span:nth-child(3){display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3.2 21 19H3L12 3.2Z" stroke="#ffc76b" stroke-width="1.35" stroke-linejoin="round"/>
+          <path d="M12 3.2v15.8M4.2 12.2h15.6" stroke="rgba(255,199,107,.35)" stroke-width=".8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">光迹 <span>LIGHTTRACE</span></div>
+        <div class="brand-sub">REFLECTION · REFRACTION · OPTICS LAB</div>
+      </div>
+    </div>
+    <div class="top-center">
+      <div class="stat-pill"><span class="dot"></span><span id="topMedium">真空</span></div>
+      <div class="stat-pill">n = <b id="topIor">1.00000</b></div>
+      <div class="stat-pill"><b id="topBeams">1</b> 束光</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="fitViewBtn" title="缩放回初始视图">适配视图</button>
+      <button class="btn ghost" id="exampleBtn">示例场景</button>
+      <button class="btn ghost" id="clearBtn">清空</button>
+      <button class="btn primary" id="resetBtn">重置场景</button>
+      <button class="icon-btn" id="panelToggle" title="属性面板">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="toolbar" aria-label="工具">
+      <div class="tool-label">TOOLS</div>
+      <button class="tool active" data-tool="select" title="选择 / 移动 (V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.4 3.8 19 11.2l-6.1 1.5-3 5.8-4.5-14.7Z"/>
+        </svg>
+        <span>选择</span>
+      </button>
+      <button class="tool" data-tool="emitter" title="光点 (L)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+          <circle cx="12" cy="12" r="3.2" fill="currentColor" fill-opacity=".16"/>
+          <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>
+        </svg>
+        <span>光点</span>
+      </button>
+      <button class="tool" data-tool="mirror" title="镜子 (M)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 19.5 19.5 4.5" stroke-width="2.4"/>
+          <path d="M6.2 15.2 15.2 6.2" stroke="rgba(255,255,255,.38)" stroke-width="1"/>
+          <path d="M3 21h4M17 21h4" opacity=".35"/>
+        </svg>
+        <span>镜子</span>
+      </button>
+      <button class="tool" data-tool="glass" title="玻璃 (G)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.2 21 19H3L12 3.2Z"/>
+          <path d="M12 8.2 16.4 16H7.6L12 8.2Z" opacity=".4"/>
+        </svg>
+        <span>玻璃</span>
+      </button>
+      <button class="tool" data-tool="wood" title="木板 (W)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/>
+          <path d="M6 9.2c3.2-1.1 5.2.9 8.4-.2 2-.7 3.5.1 4.6.9M6 13c2.7-.8 4.3.9 7 .1 2.4-.7 4.1.2 5.4 1.2M6 16.2c2.2-.5 3.7.7 5.8.1 1.5-.4 3.3-.3 4.4.6" opacity=".55"/>
+        </svg>
+        <span>木板</span>
+      </button>
+      <div class="tool-spacer"></div>
+      <div class="tool-keys">V · L · M · G · W</div>
+    </aside>
+
+    <main class="stage" id="stage">
+      <canvas id="canvas"></canvas>
+      <div class="stage-badge"><span class="led"></span><span id="stageBadge">真空 · n=1.00000</span></div>
+      <div class="stage-hint" id="stageHint">拖动黄色手柄调整形状 · 选中光点后拖方向手柄改变角度</div>
+    </main>
+
+    <aside class="inspector" id="inspector">
+      <section class="panel">
+        <div class="sel-head">
+          <div>
+            <div class="kicker">SELECTION</div>
+            <div class="sel-title" id="selTitle">未选择对象</div>
+            <div class="sel-id" id="selId">点击画布中的物体</div>
+          </div>
+          <span class="sel-badge" id="selBadge">—</span>
+        </div>
+
+        <div class="empty-state" id="selEmpty">
+          <div class="empty-glyph">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M12 3.5 20 18H4L12 3.5Z"/><path d="M12 8v5M12 15.8v.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p>在画布中点击一个物体<br>或从左侧工具栏添加<b>光点 / 镜子 / 玻璃 / 木板</b></p>
+        </div>
+
+        <div id="selectedBody" class="hidden">
+          <div id="shapeControls" class="hidden">
+            <div class="field" style="margin-top:0">
+              <label>材质</label>
+              <div class="seg small" id="materialSeg">
+                <button data-mat="mirror">镜子</button>
+                <button data-mat="glass">玻璃</button>
+                <button data-mat="wood">木板</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>快捷形状</label>
+              <div class="shape-grid" id="shapeGrid">
+                <button class="shape-btn" data-shape="square" title="正方形">
+                  <svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="1"/></svg><span>正方形</span>
+                </button>
+                <button class="shape-btn" data-shape="rect" title="长方形">
+                  <svg viewBox="0 0 24 24"><rect x="2.8" y="7" width="18.4" height="10" rx="1"/></svg><span>长方形</span>
+                </button>
+                <button class="shape-btn" data-shape="circle" title="圆">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span>圆</span>
+                </button>
+                <button class="shape-btn" data-shape="ellipse" title="椭圆">
+                  <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg><span>椭圆</span>
+                </button>
+                <button class="shape-btn" data-shape="triangle" title="三角形">
+                  <svg viewBox="0 0 24 24"><path d="M12 4 21 19H3L12 4Z"/></svg><span>三角形</span>
+                </button>
+                <button class="shape-btn" data-shape="polygon" title="多边形">
+                  <svg viewBox="0 0 24 24"><path d="M12 3.3 20 8.2v7.6L12 20.7 4 15.8V8.2L12 3.3Z"/></svg><span>多边形</span>
+                </button>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label><span id="widthLabel">宽度</span><output id="widthOut">—</output></label>
+                <input type="range" id="widthRange" min="24" max="900" step="1" value="160">
+              </div>
+              <div class="field" id="heightField">
+                <label>高度 <output id="heightOut">—</output></label>
+                <input type="range" id="heightRange" min="12" max="680" step="1" value="100">
+              </div>
+            </div>
+            <div class="field">
+              <label>旋转 <output id="rotOut">0°</output></label>
+              <input type="range" id="rotRange" min="0" max="359" step="1" value="0">
+            </div>
+            <div class="switch-row">
+              <div class="switch-label">
+                <b>中空</b>
+                <small>内部为房间介质，壁厚可调</small>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="hollowToggle">
+                <span class="track"></span>
+              </label>
+            </div>
+            <div class="field hidden" id="wallField">
+              <label>壁厚 <output id="wallOut">14</output></label>
+              <input type="range" id="wallRange" min="2" max="80" step="1" value="14">
+              <p class="hint" style="margin-top:1px">中空后四周边缘的宽度；内部充满房间介质。</p>
+            </div>
+            <div class="field hidden" id="iorField">
+              <label>折射率 n <output id="iorOut">1.52</output></label>
+              <input type="range" id="iorRange" min="1" max="2.5" step="0.01" value="1.52">
+            </div>
+            <div class="poly-tools" id="polyTools">
+              <button class="btn tiny" id="toPolyBtn">转为多边形</button>
+              <button class="btn tiny ghost" id="resetPolyBtn">重置顶点</button>
+            </div>
+            <p class="hint" id="polyHint">选中多边形后可直接拖动黄色顶点，自由改变轮廓。</p>
+          </div>
+
+          <div id="emitterControls" class="hidden">
+            <div class="field" style="margin-top:0">
+              <label>光源方向 <output id="angleOut">0°</output></label>
+              <input type="range" id="angleRange" min="0" max="359" step="1" value="0">
+            </div>
+            <div class="quick-angles" id="quickAngles">
+              <button data-angle="0">→ 0°</button>
+              <button data-angle="45">↗ 45°</button>
+              <button data-angle="90">↑ 90°</button>
+              <button data-angle="135">↖ 135°</button>
+              <button data-angle="180">← 180°</button>
+              <button data-angle="225">↙ 225°</button>
+              <button data-angle="270">↓ 270°</button>
+              <button data-angle="315">↘ 315°</button>
+            </div>
+            <div class="field">
+              <label>光束数量 <output id="countOut">1 束</output></label>
+              <input type="range" id="countRange" min="1" max="51" step="1" value="1">
+            </div>
+            <div class="field">
+              <label>发散角度 <output id="spreadOut">24°</output></label>
+              <input type="range" id="spreadRange" min="0" max="180" step="1" value="24">
+            </div>
+            <div class="field">
+              <label>光束颜色</label>
+              <div class="swatches" id="colorSwatches">
+                <button class="swatch active" data-color="#ffc76b" style="--c:#ffc76b" title="暖金"></button>
+                <button class="swatch" data-color="#7bd6ff" style="--c:#7bd6ff" title="冰蓝"></button>
+                <button class="swatch" data-color="#8fffd1" style="--c:#8fffd1" title="青绿"></button>
+                <button class="swatch" data-color="#ff9ed8" style="--c:#ff9ed8" title="品红"></button>
+                <button class="swatch" data-color="#ffffff" style="--c:#ffffff" title="冷白"></button>
+              </div>
+            </div>
+            <p class="hint" id="spreadHint">单束模式下，发散角不生效。把数量调到 2 束以上即可展开扇形光束。</p>
+          </div>
+
+          <div class="divider"></div>
+          <div class="grid2">
+            <div class="field">
+              <label>位置 X <output id="posXOut">0</output></label>
+              <input type="range" id="posXRange" min="-590" max="590" step="1" value="0">
+            </div>
+            <div class="field">
+              <label>位置 Y <output id="posYOut">0</output></label>
+              <input type="range" id="posYRange" min="-370" max="370" step="1" value="0">
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="btn" id="dupBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              复制
+            </button>
+            <button class="btn danger" id="delBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>
+              删除
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span>环境介质</span><span class="mono" id="envN">n = 1.00000</span></div>
+        <div class="seg" id="mediumSeg">
+          <button data-medium="vacuum" class="active">真空</button>
+          <button data-medium="air">空气</button>
+          <button data-medium="custom">自定义</button>
+        </div>
+        <div id="customGas" class="hidden">
+          <div class="field">
+            <label>气体种类</label>
+            <select id="gasSelect">
+              <option value="air">空气</option>
+              <option value="nitrogen">氮气</option>
+              <option value="oxygen">氧气</option>
+              <option value="helium">氦气</option>
+              <option value="argon">氩气</option>
+              <option value="co2">二氧化碳</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>压强 <output id="pressureOut">1.0 atm</output></label>
+            <input type="range" id="pressureRange" min="0.2" max="20" step="0.1" value="1">
+          </div>
+        </div>
+        <p class="hint" id="mediumHint">真空中没有介质粒子，光束笔直传播。房间内充满所选介质。</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span>房间边界</span><span class="mono">吸收边界</span></div>
+        <div class="shape-grid room-grid" id="roomShapeGrid">
+          <button class="shape-btn active" data-room="rect" title="矩形">
+            <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/></svg><span>矩形</span>
+          </button>
+          <button class="shape-btn" data-room="circle" title="圆形">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg><span>圆形</span>
+          </button>
+          <button class="shape-btn" data-room="ellipse" title="椭圆">
+            <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9.5" ry="6.5"/></svg><span>椭圆</span>
+          </button>
+        </div>
+        <div class="switch-row">
+          <div class="switch-label">
+            <b>房间边界</b>
+            <small>关掉后画面无限延伸，光线不再被墙截断</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="boundedToggle">
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="switch-row">
+          <div class="switch-label">
+            <b>木质边框</b>
+            <small>仅在有边界时显示木框装饰</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="wallFrameToggle">
+            <span class="track"></span>
+          </label>
+        </div>
+        <p class="hint">滚轮缩放画面，左键拖空白处平移。开启边界后光线会在房间边缘被吸收。</p>
+      </section>
+
+      <section class="panel tips">
+        <div class="panel-head"><span>操作提示</span><span class="mono">?</span></div>
+        <ul>
+          <li>拖动光点方向手柄，快速改变发光方向。</li>
+          <li><b>滚轮</b>缩放画面，<b>左键拖空白处</b>平移，双击空白处回到初始视图。</li>
+          <li>选中物体后在右侧拖动滑杆，调整位置、尺寸与旋转。</li>
+          <li><b>中空</b>会生成一圈可折射的壁，内部充满房间介质。</li>
+          <li>多边形物体可以直接拖动黄色顶点，或先转为多边形。</li>
+          <li>方向键微调，<b>Delete</b> 删除，<b>Ctrl+D</b> 复制。</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="statusbar">
+    <div class="status-left"><span class="live"></span><span id="statusText">光学沙盘就绪 · 真空环境</span></div>
+    <div class="status-right">
+      <span>光束 <b id="statBeams">1</b></span>
+      <span>线段 <b id="statSegments">0</b></span>
+      <span>反射 <b id="statBounces">0</b></span>
+      <span id="statFps">60 FPS</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   光迹 · 光学沙盘
+   2D ray tracing: mirrors, glass (Snell + Fresnel), wood absorption
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const TAU = Math.PI * 2;
+  const D2R = Math.PI / 180;
+  const R2D = 180 / Math.PI;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const normDeg = (a) => ((a % 360) + 360) % 360;
+  const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+
+  const canvas = $('#canvas');
+  const stage = $('#stage');
+  const mainCtx = canvas.getContext('2d', { alpha: false });
+  let ctx = mainCtx;
+  const bgLayer = document.createElement('canvas');
+  const bgCtx = bgLayer.getContext('2d');
+  const wallLayer = document.createElement('canvas');
+  const wallCtx = wallLayer.getContext('2d');
+  /* beams are static between edits: render them once into their own layer */
+  const beamLayer = document.createElement('canvas');
+  const beamCtx = beamLayer.getContext('2d');
+
+  /* ---------- scene constants ---------- */
+  const ROOMS = {
+    rect:    { label: '矩形', kind: 'rect',    halfW: 560, halfH: 350, boundW: 1120, boundH: 700 },
+    circle:  { label: '圆形', kind: 'ellipse', rx: 520, ry: 520, boundW: 1040, boundH: 1040 },
+    ellipse: { label: '椭圆', kind: 'ellipse', rx: 560, ry: 400, boundW: 1120, boundH: 800 }
+  };
+  const WALL = 26;
+  const MAX_SEGMENTS = 16000;
+  const MAX_BOUNCES = 56;
+  const MAX_BRANCHES = 2600;
+  const MIN_INTENSITY = 0.016;
+  const EPS = 0.045;
+  /* how far a ray is drawn when it escapes into open space (no boundary) */
+  const MAX_TRAVEL = 9000;
+
+  const GASES = {
+    air:      { label: '空气',     index: 1.000293, tint: [130, 185, 255] },
+    nitrogen: { label: '氮气',     index: 1.000298, tint: [135, 190, 255] },
+    oxygen:   { label: '氧气',     index: 1.000271, tint: [150, 205, 255] },
+    helium:   { label: '氦气',     index: 1.000035, tint: [165, 235, 255] },
+    argon:    { label: '氩气',     index: 1.000281, tint: [185, 165, 255] },
+    co2:      { label: '二氧化碳', index: 1.000449, tint: [255, 180, 140] }
+  };
+
+  const MATERIALS = {
+    mirror: { label: '镜子', short: '镜' },
+    glass:  { label: '玻璃', short: '玻' },
+    wood:   { label: '木板', short: '木' }
+  };
+
+  const SHAPES = {
+    square: '正方形',
+    rect: '长方形',
+    circle: '圆',
+    ellipse: '椭圆',
+    triangle: '三角形',
+    polygon: '多边形'
+  };
+
+  /* ---------- state ---------- */
+  const state = {
+    roomShape: 'rect',
+    medium: { mode: 'vacuum', gas: 'air', pressure: 1 },
+    objects: [],
+    selectedId: null,
+    nextId: 1,
+    tool: 'select',
+    dirty: true,
+    segments: [],
+    flashes: [],
+    bounces: 0,
+    totalBeams: 0,
+    view: { cw: 1, ch: 1, scale: 1, dpr: 1, fitScale: 1, zoom: 1, ox: 0, oy: 0 },
+    drag: null,
+    hover: null,
+    particles: [],
+    time: 0,
+    lastTs: 0,
+    fps: 60,
+    fpsFrames: 0,
+    fpsStart: 0,
+    staticDirty: true,
+    beamsDirty: true,
+    showWalls: false,
+    bounded: false
+  };
+
+  let bodies = [];
+  let roomPtsCache = null;
+
+  /* =========================================================
+     geometry helpers
+     ========================================================= */
+  function localBBox(pts) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+    if (!Number.isFinite(minX)) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+    return { minX, minY, maxX, maxY };
+  }
+
+  function pathFromPoints(pts) {
+    const p = new Path2D();
+    if (!pts || !pts.length) return p;
+    p.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) p.lineTo(pts[i].x, pts[i].y);
+    p.closePath();
+    return p;
+  }
+
+  function pointInPoly(x, y, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i].x, yi = pts[i].y;
+      const xj = pts[j].x, yj = pts[j].y;
+      const intersect = ((yi > y) !== (yj > y)) &&
+        (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function pointToPolyDistance(x, y, pts) {
+    let best = Infinity;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const ax = pts[j].x, ay = pts[j].y, bx = pts[i].x, by = pts[i].y;
+      const vx = bx - ax, vy = by - ay;
+      const wx = x - ax, wy = y - ay;
+      const len2 = vx * vx + vy * vy;
+      let t = len2 > 1e-12 ? (wx * vx + wy * vy) / len2 : 0;
+      t = clamp(t, 0, 1);
+      const px = ax + vx * t, py = ay + vy * t;
+      const d = Math.hypot(x - px, y - py);
+      if (d < best) best = d;
+    }
+    return best;
+  }
+
+  function insetPolygon(pts, distance) {
+    const n = pts.length;
+    if (n < 3) return pts.map(p => ({ ...p }));
+    let area2 = 0;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      area2 += a.x * b.y - b.x * a.y;
+    }
+    const sign = area2 >= 0 ? 1 : -1;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const cur = pts[i];
+      const next = pts[(i + 1) % n];
+      const n1 = inwardNormal(prev, cur, sign);
+      const n2 = inwardNormal(cur, next, sign);
+      const ax = prev.x + n1.x * distance;
+      const ay = prev.y + n1.y * distance;
+      const bx = cur.x + n2.x * distance;
+      const by = cur.y + n2.y * distance;
+      const hit = lineIntersect(
+        ax, ay, cur.x - prev.x, cur.y - prev.y,
+        bx, by, next.x - cur.x, next.y - cur.y
+      );
+      if (hit && Number.isFinite(hit.x) && Number.isFinite(hit.y)) {
+        out.push(hit);
+      } else {
+        out.push({ x: cur.x + (n1.x + n2.x) * 0.5 * distance, y: cur.y + (n1.y + n2.y) * 0.5 * distance });
+      }
+    }
+    return out;
+  }
+
+  function inwardNormal(a, b, sign) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    return sign > 0
+      ? { x: -dy / len, y: dx / len }
+      : { x: dy / len, y: -dx / len };
+  }
+
+  function lineIntersect(px, py, dx, dy, qx, qy, ex, ey) {
+    const den = dx * ey - dy * ex;
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((qx - px) * ey - (qy - py) * ex) / den;
+    return { x: px + dx * t, y: py + dy * t };
+  }
+
+  function paramPoints(shape, w, h) {
+    const pts = [];
+    if (shape === 'rect' || shape === 'square') {
+      const hw = w / 2, hh = h / 2;
+      pts.push({ x: -hw, y: -hh }, { x: hw, y: -hh }, { x: hw, y: hh }, { x: -hw, y: hh });
+    } else if (shape === 'triangle') {
+      const hw = w / 2, hh = h / 2;
+      pts.push({ x: 0, y: -hh }, { x: hw, y: hh }, { x: -hw, y: hh });
+    } else {
+      const rx = w / 2, ry = h / 2;
+      const n = 128;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU;
+        pts.push({ x: Math.cos(a) * rx, y: Math.sin(a) * ry });
+      }
+    }
+    return pts;
+  }
+
+  function regularPolygonPoints(w, h, sides = 6) {
+    const pts = [];
+    for (let i = 0; i < sides; i++) {
+      const a = -Math.PI / 2 + i / sides * TAU;
+      pts.push({ x: Math.cos(a) * w / 2, y: Math.sin(a) * h / 2 });
+    }
+    return pts;
+  }
+
+  function toWorld(obj, p) {
+    const c = Math.cos(obj.rot), s = Math.sin(obj.rot);
+    return { x: obj.x + p.x * c - p.y * s, y: obj.y + p.x * s + p.y * c };
+  }
+
+  function toLocal(obj, x, y) {
+    const c = Math.cos(-obj.rot), s = Math.sin(-obj.rot);
+    const dx = x - obj.x, dy = y - obj.y;
+    return { x: dx * c - dy * s, y: dx * s + dy * c };
+  }
+
+  function recenterPolygon(obj) {
+    const bb = localBBox(obj.localPts);
+    const cx = (bb.minX + bb.maxX) / 2;
+    const cy = (bb.minY + bb.maxY) / 2;
+    if (Math.abs(cx) > 1e-7 || Math.abs(cy) > 1e-7) {
+      for (const p of obj.localPts) { p.x -= cx; p.y -= cy; }
+      const wx = obj.x + cx * Math.cos(obj.rot) - cy * Math.sin(obj.rot);
+      const wy = obj.y + cx * Math.sin(obj.rot) + cy * Math.cos(obj.rot);
+      obj.x = wx;
+      obj.y = wy;
+    }
+    obj.w = Math.max(1, bb.maxX - bb.minX);
+    obj.h = Math.max(1, bb.maxY - bb.minY);
+  }
+
+  function rebuildObject(obj) {
+    if (!obj.localPts || !obj.localPts.length) {
+      obj.localPts = paramPoints(obj.shape, obj.w, obj.h);
+    }
+    obj.worldPts = obj.localPts.map(p => toWorld(obj, p));
+    obj.innerLocal = null;
+    obj.innerWorld = null;
+    if (obj.hollow) {
+      const minSide = Math.max(1, Math.min(obj.w, obj.h));
+      const t = clamp(obj.wall, 0.5, minSide * 0.46);
+      const inner = insetPolygon(obj.localPts, t);
+      if (inner && inner.length >= 3) {
+        obj.innerLocal = inner;
+        obj.innerWorld = inner.map(p => toWorld(obj, p));
+      }
+    }
+    obj.bbox = localBBox(obj.worldPts);
+  }
+
+  function rebuildAllObjects() {
+    for (const obj of state.objects) {
+      if (obj.type === 'shape') rebuildObject(obj);
+    }
+  }
+
+  /* =========================================================
+     room
+     ========================================================= */
+  function roomPolygon() {
+    if (roomPtsCache && roomPtsCache.shape === state.roomShape) return roomPtsCache.pts;
+    const cfg = ROOMS[state.roomShape];
+    const pts = [];
+    if (cfg.kind === 'rect') {
+      pts.push(
+        { x: -cfg.halfW, y: -cfg.halfH },
+        { x: cfg.halfW, y: -cfg.halfH },
+        { x: cfg.halfW, y: cfg.halfH },
+        { x: -cfg.halfW, y: cfg.halfH }
+      );
+    } else {
+      const n = 220;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU;
+        pts.push({ x: Math.cos(a) * cfg.rx, y: Math.sin(a) * cfg.ry });
+      }
+    }
+    roomPtsCache = { shape: state.roomShape, pts };
+    return pts;
+  }
+
+  function invalidateRoom() {
+    roomPtsCache = null;
+  }
+
+  function clampToRoom(x, y, margin = 16) {
+    if (!state.bounded) return { x, y };
+    const cfg = ROOMS[state.roomShape];
+    if (cfg.kind === 'rect') {
+      return {
+        x: clamp(x, -cfg.halfW + margin, cfg.halfW - margin),
+        y: clamp(y, -cfg.halfH + margin, cfg.halfH - margin)
+      };
+    }
+    const k = Math.hypot(x / cfg.rx, y / cfg.ry);
+    const limit = 1 - margin / Math.min(cfg.rx, cfg.ry);
+    if (k > limit) {
+      return { x: x / k * limit, y: y / k * limit };
+    }
+    return { x, y };
+  }
+
+  function fitObjectsToRoom() {
+    if (!state.bounded) return;
+    for (const obj of state.objects) {
+      const p = clampToRoom(obj.x, obj.y, 30);
+      obj.x = p.x;
+      obj.y = p.y;
+    }
+  }
+
+  /* =========================================================
+     objects
+     ========================================================= */
+  function newShape(material, x, y, opts = {}) {
+    const isGlass = material === 'glass';
+    const obj = {
+      id: state.nextId++,
+      type: 'shape',
+      material,
+      shape: opts.shape || (isGlass ? 'circle' : 'rect'),
+      x,
+      y,
+      rot: opts.rot || 0,
+      w: opts.w ?? (isGlass ? 240 : 220),
+      h: opts.h ?? (isGlass ? 240 : 16),
+      hollow: !!opts.hollow,
+      wall: opts.wall ?? 16,
+      ior: opts.ior ?? 1.52,
+      localPts: opts.localPts || null,
+      worldPts: [],
+      innerLocal: null,
+      innerWorld: null,
+      bbox: null
+    };
+    if (!obj.localPts) {
+      obj.localPts = obj.shape === 'polygon'
+        ? regularPolygonPoints(obj.w, obj.h, 6)
+        : paramPoints(obj.shape, obj.w, obj.h);
+      if (obj.shape === 'polygon') recenterPolygon(obj);
+    }
+    rebuildObject(obj);
+    return obj;
+  }
+
+  function newEmitter(x, y, opts = {}) {
+    return {
+      id: state.nextId++,
+      type: 'emitter',
+      x,
+      y,
+      angle: opts.angle ?? 0,
+      count: opts.count ?? 1,
+      spread: opts.spread ?? 24,
+      color: opts.color || '#ffc76b'
+    };
+  }
+
+  function getSelected() {
+    return state.objects.find(o => o.id === state.selectedId) || null;
+  }
+
+  function selectObject(id) {
+    state.selectedId = id;
+    syncSelection();
+  }
+
+  function deleteSelected() {
+    const id = state.selectedId;
+    if (id == null) return;
+    state.objects = state.objects.filter(o => o.id !== id);
+    state.selectedId = null;
+    state.dirty = true;
+    syncSelection();
+  }
+
+  function duplicateSelected() {
+    const obj = getSelected();
+    if (!obj) return;
+    let copy;
+    if (obj.type === 'emitter') {
+      copy = newEmitter(obj.x + 28, obj.y + 28, {
+        angle: obj.angle, count: obj.count, spread: obj.spread, color: obj.color
+      });
+    } else {
+      const pts = obj.localPts.map(p => ({ x: p.x, y: p.y }));
+      copy = newShape(obj.material, obj.x + 28, obj.y + 28, {
+        shape: obj.shape, w: obj.w, h: obj.h, rot: obj.rot,
+        hollow: obj.hollow, wall: obj.wall, ior: obj.ior, localPts: pts
+      });
+      copy.shape = obj.shape;
+      copy.w = obj.w;
+      copy.h = obj.h;
+      rebuildObject(copy);
+    }
+    const pos = clampToRoom(copy.x, copy.y, 12);
+    copy.x = pos.x;
+    copy.y = pos.y;
+    state.objects.push(copy);
+    state.selectedId = copy.id;
+    state.dirty = true;
+    syncSelection();
+  }
+
+  function setShape(obj, shape) {
+    if (!obj || obj.type !== 'shape') return;
+    if (shape === obj.shape && shape !== 'polygon') return;
+    obj.shape = shape;
+    if (shape === 'square' || shape === 'circle') {
+      const s = clamp(Math.max(obj.w, obj.h), 28, 340);
+      obj.w = s;
+      obj.h = s;
+      obj.localPts = paramPoints(shape, s, s);
+    } else if (shape === 'polygon') {
+      obj.localPts = regularPolygonPoints(obj.w, obj.h, 6);
+      recenterPolygon(obj);
+    } else {
+      obj.localPts = paramPoints(shape, obj.w, obj.h);
+    }
+    rebuildObject(obj);
+    state.dirty = true;
+    syncSelection();
+  }
+
+  function setObjectSize(obj, w, h, source) {
+    if (!obj || obj.type !== 'shape') return;
+    w = clamp(w, 24, 1200);
+    h = clamp(h, 12, 900);
+    if (obj.shape === 'square' || obj.shape === 'circle') {
+      const s = clamp(source === 'h' ? h : w, 24, 900);
+      w = h = s;
+    }
+    if (obj.shape === 'polygon') {
+      const bb = localBBox(obj.localPts);
+      const bw = Math.max(1, bb.maxX - bb.minX);
+      const bh = Math.max(1, bb.maxY - bb.minY);
+      for (const p of obj.localPts) {
+        p.x *= w / bw;
+        p.y *= h / bh;
+      }
+      obj.w = w;
+      obj.h = h;
+    } else {
+      obj.w = w;
+      obj.h = h;
+      obj.localPts = paramPoints(obj.shape, w, h);
+    }
+    rebuildObject(obj);
+    state.dirty = true;
+    syncSelection();
+  }
+
+  function convertToPolygon(obj) {
+    if (!obj || obj.type !== 'shape') return;
+    const pts = obj.localPts;
+    const target = Math.min(16, Math.max(4, pts.length));
+    let sampled;
+    if (pts.length > target) {
+      const step = pts.length / target;
+      sampled = [];
+      for (let i = 0; i < target; i++) sampled.push({ ...pts[Math.floor(i * step)] });
+    } else {
+      sampled = pts.map(p => ({ ...p }));
+    }
+    obj.shape = 'polygon';
+    obj.localPts = sampled;
+    recenterPolygon(obj);
+    rebuildObject(obj);
+    state.dirty = true;
+    syncSelection();
+  }
+
+  function resetPolygon(obj) {
+    if (!obj || obj.type !== 'shape') return;
+    obj.localPts = regularPolygonPoints(obj.w, obj.h, 6);
+    recenterPolygon(obj);
+    rebuildObject(obj);
+    state.dirty = true;
+    syncSelection();
+  }
+
+  function addAt(tool, x, y) {
+    const pos = clampToRoom(x, y, 14);
+    let obj;
+    if (tool === 'emitter') {
+      obj = newEmitter(pos.x, pos.y, { angle: 0, count: 1, spread: 24, color: '#ffc76b' });
+    } else if (tool === 'mirror') {
+      obj = newShape('mirror', pos.x, pos.y, { shape: 'rect', w: 220, h: 14, rot: 0 });
+    } else if (tool === 'glass') {
+      obj = newShape('glass', pos.x, pos.y, { shape: 'circle', w: 180, h: 180, ior: 1.52 });
+    } else if (tool === 'wood') {
+      obj = newShape('wood', pos.x, pos.y, { shape: 'rect', w: 150, h: 100, rot: 0 });
+    }
+    if (!obj) return;
+    state.objects.push(obj);
+    state.selectedId = obj.id;
+    state.tool = 'select';
+    setToolUI('select');
+    state.dirty = true;
+    syncSelection();
+  }
+
+  /* =========================================================
+     media
+     ========================================================= */
+  function gasIndex() {
+    if (state.medium.mode === 'vacuum') return 1;
+    if (state.medium.mode === 'air') return GASES.air.index;
+    const gas = GASES[state.medium.gas] || GASES.air;
+    return 1 + (gas.index - 1) * state.medium.pressure;
+  }
+
+  function mediumName() {
+    if (state.medium.mode === 'vacuum') return '真空';
+    if (state.medium.mode === 'air') return '空气';
+    const gas = GASES[state.medium.gas] || GASES.air;
+    return `${gas.label} · ${state.medium.pressure.toFixed(1)} atm`;
+  }
+
+  function mediumAt(x, y) {
+    let n = gasIndex();
+    for (const obj of state.objects) {
+      if (obj.type !== 'shape' || obj.material !== 'glass') continue;
+      const bb = obj.bbox;
+      if (!bb) continue;
+      if (x < bb.minX - 1 || x > bb.maxX + 1 || y < bb.minY - 1 || y > bb.maxY + 1) continue;
+      if (!pointInPoly(x, y, obj.worldPts)) continue;
+      if (obj.hollow && obj.innerWorld && pointInPoly(x, y, obj.innerWorld)) {
+        n = gasIndex();
+      } else {
+        n = obj.ior;
+      }
+    }
+    return n;
+  }
+
+  /* =========================================================
+     ray tracing
+     ========================================================= */
+  function edgesOf(pts) {
+    const edges = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const ex = b.x - a.x, ey = b.y - a.y;
+      if (Math.abs(ex) < 1e-9 && Math.abs(ey) < 1e-9) continue;
+      edges.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, ex, ey });
+    }
+    return edges;
+  }
+
+  function buildBodies() {
+    bodies = [];
+    if (state.bounded) {
+      const rp = roomPolygon();
+      bodies.push({
+        kind: 'room',
+        material: 'wood',
+        obj: null,
+        edges: edgesOf(rp),
+        bbox: localBBox(rp)
+      });
+    }
+    for (const obj of state.objects) {
+      if (obj.type !== 'shape') continue;
+      const edges = edgesOf(obj.worldPts);
+      if (obj.hollow && obj.innerWorld) edges.push(...edgesOf(obj.innerWorld));
+      bodies.push({
+        kind: 'shape',
+        material: obj.material,
+        obj,
+        edges,
+        bbox: obj.bbox
+      });
+    }
+  }
+
+  function rayAABB(x, y, dx, dy, bb) {
+    const pad = 0.75;
+    let tmin = 0, tmax = Infinity;
+    if (Math.abs(dx) < 1e-10) {
+      if (x < bb.minX - pad || x > bb.maxX + pad) return false;
+    } else {
+      let t1 = (bb.minX - pad - x) / dx;
+      let t2 = (bb.maxX + pad - x) / dx;
+      if (t1 > t2) { const t = t1; t1 = t2; t2 = t; }
+      tmin = Math.max(tmin, t1);
+      tmax = Math.min(tmax, t2);
+      if (tmin > tmax) return false;
+    }
+    if (Math.abs(dy) < 1e-10) {
+      if (y < bb.minY - pad || y > bb.maxY + pad) return false;
+    } else {
+      let t1 = (bb.minY - pad - y) / dy;
+      let t2 = (bb.maxY + pad - y) / dy;
+      if (t1 > t2) { const t = t1; t1 = t2; t2 = t; }
+      tmin = Math.max(tmin, t1);
+      tmax = Math.min(tmax, t2);
+      if (tmin > tmax) return false;
+    }
+    return tmax > 1e-4;
+  }
+
+  function nearestHit(x, y, dx, dy) {
+    let bestT = Infinity;
+    let bestEdge = null;
+    let bestBody = null;
+    for (let bi = 0; bi < bodies.length; bi++) {
+      const body = bodies[bi];
+      if (!rayAABB(x, y, dx, dy, body.bbox)) continue;
+      const edges = body.edges;
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const den = dx * e.ey - dy * e.ex;
+        if (Math.abs(den) < 1e-10) continue;
+        const qx = e.x1 - x, qy = e.y1 - y;
+        const t = (qx * e.ey - qy * e.ex) / den;
+        if (t <= 1e-4 || t >= bestT) continue;
+        const u = (qx * dy - qy * dx) / den;
+        if (u < -1e-7 || u > 1 + 1e-7) continue;
+        bestT = t;
+        bestEdge = e;
+        bestBody = body;
+      }
+    }
+    if (!bestEdge) return null;
+    return {
+      t: bestT,
+      x: x + dx * bestT,
+      y: y + dy * bestT,
+      edge: bestEdge,
+      body: bestBody
+    };
+  }
+
+  function traceOne(ray, segments, flashes, queue, counter) {
+    let x = ray.x, y = ray.y;
+    let dx = ray.dx, dy = ray.dy;
+    let n = ray.n;
+    let intensity = ray.intensity;
+    let depth = ray.depth;
+    const color = ray.color;
+    let localBounce = 0;
+
+    while (localBounce < MAX_BOUNCES && depth < MAX_BOUNCES &&
+           intensity > MIN_INTENSITY && segments.length < MAX_SEGMENTS) {
+      const hit = nearestHit(x, y, dx, dy);
+      if (!hit) {
+        /* open space: draw the ray out into the distance, then stop */
+        if (!state.bounded) {
+          segments.push({
+            x1: x, y1: y,
+            x2: x + dx * MAX_TRAVEL,
+            y2: y + dy * MAX_TRAVEL,
+            intensity, color
+          });
+        }
+        break;
+      }
+      segments.push({ x1: x, y1: y, x2: hit.x, y2: hit.y, intensity, color });
+
+      const body = hit.body;
+      if (body.kind === 'room' || body.material === 'wood') {
+        break;
+      }
+
+      const edge = hit.edge;
+      const elen = Math.hypot(edge.ex, edge.ey) || 1;
+      let nx = -edge.ey / elen;
+      let ny = edge.ex / elen;
+      if (dx * nx + dy * ny > 0) { nx = -nx; ny = -ny; }
+      const dot = dx * nx + dy * ny;
+
+      if (body.material === 'mirror') {
+        const rx = dx - 2 * dot * nx;
+        const ry = dy - 2 * dot * ny;
+        x = hit.x + rx * EPS;
+        y = hit.y + ry * EPS;
+        dx = rx;
+        dy = ry;
+        intensity *= 0.965;
+        depth++;
+        localBounce++;
+        counter.bounces++;
+        if (flashes.length < 56 && intensity > 0.05) {
+          flashes.push({ x: hit.x, y: hit.y, intensity, color });
+        }
+        continue;
+      }
+
+      /* glass interface */
+      const n1 = n;
+      const n2 = mediumAt(hit.x - nx * 0.3, hit.y - ny * 0.3);
+      if (Math.abs(n2 - n1) < 1e-7) {
+        x = hit.x + dx * EPS;
+        y = hit.y + dy * EPS;
+        localBounce++;
+        continue;
+      }
+
+      const cosi = clamp(-dot, 0, 1);
+      const eta = n1 / n2;
+      const k = 1 - eta * eta * (1 - cosi * cosi);
+
+      if (k <= 0) {
+        const rx = dx - 2 * dot * nx;
+        const ry = dy - 2 * dot * ny;
+        x = hit.x + rx * EPS;
+        y = hit.y + ry * EPS;
+        dx = rx;
+        dy = ry;
+        depth++;
+        localBounce++;
+        counter.bounces++;
+        continue;
+      }
+
+      const cost = Math.sqrt(k);
+      const rs = (n1 * cosi - n2 * cost) / (n1 * cosi + n2 * cost);
+      const rp = (n2 * cosi - n1 * cost) / (n2 * cosi + n1 * cost);
+      let R = clamp((rs * rs + rp * rp) * 0.5, 0, 1);
+
+      if (R > 0.0004 && intensity * R > MIN_INTENSITY && depth + 1 < MAX_BOUNCES &&
+          queue.length < MAX_BRANCHES) {
+        const rx = dx - 2 * dot * nx;
+        const ry = dy - 2 * dot * ny;
+        queue.push({
+          x: hit.x + rx * EPS,
+          y: hit.y + ry * EPS,
+          dx: rx,
+          dy: ry,
+          n: n1,
+          intensity: intensity * R,
+          depth: depth + 1,
+          color
+        });
+      }
+
+      const tx = eta * dx + (eta * cosi - cost) * nx;
+      const ty = eta * dy + (eta * cosi - cost) * ny;
+      const tl = Math.hypot(tx, ty) || 1;
+      dx = tx / tl;
+      dy = ty / tl;
+      intensity *= (1 - R);
+      n = n2;
+      x = hit.x + dx * EPS;
+      y = hit.y + dy * EPS;
+      depth++;
+      localBounce++;
+      counter.bounces++;
+    }
+  }
+
+  function traceScene() {
+    rebuildAllObjects();
+    buildBodies();
+
+    const segments = [];
+    const flashes = [];
+    const queue = [];
+    const counter = { bounces: 0 };
+    let totalBeams = 0;
+
+    for (const obj of state.objects) {
+      if (obj.type !== 'emitter') continue;
+      const count = clamp(Math.round(obj.count), 1, 51);
+      totalBeams += count;
+      const spread = obj.spread;
+      const startN = mediumAt(obj.x, obj.y);
+      for (let i = 0; i < count; i++) {
+        let a;
+        if (count === 1) a = obj.angle;
+        else a = obj.angle - spread / 2 + spread * (i / (count - 1));
+        const rad = a * D2R;
+        queue.push({
+          x: obj.x,
+          y: obj.y,
+          dx: Math.cos(rad),
+          dy: -Math.sin(rad),
+          n: startN,
+          intensity: 1,
+          depth: 0,
+          color: obj.color
+        });
+      }
+    }
+
+    let guard = 0;
+    while (queue.length && guard < MAX_BRANCHES && segments.length < MAX_SEGMENTS) {
+      const ray = queue.pop();
+      guard++;
+      traceOne(ray, segments, flashes, queue, counter);
+    }
+
+    state.segments = segments;
+    state.flashes = flashes;
+    state.bounces = counter.bounces;
+    state.totalBeams = totalBeams;
+    state.beamsDirty = true;
+    updateStats();
+  }
+
+  /* =========================================================
+     particles
+     ========================================================= */
+  function resetParticles() {
+    const mode = state.medium.mode;
+    const count = mode === 'vacuum' ? 0 : (mode === 'air' ? 72 : 96);
+    const rp = state.bounded ? roomPolygon() : null;
+    const bb = worldBounds();
+    const list = [];
+    let guard = 0;
+    while (list.length < count && guard < count * 30) {
+      guard++;
+      const x = bb.minX + Math.random() * (bb.maxX - bb.minX);
+      const y = bb.minY + Math.random() * (bb.maxY - bb.minY);
+      if (rp && !pointInPoly(x, y, rp)) continue;
+      list.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 2.6,
+        vy: (Math.random() - 0.5) * 2.6,
+        r: 0.7 + Math.random() * 1.5,
+        a: 0.12 + Math.random() * 0.4,
+        phase: Math.random() * TAU
+      });
+    }
+    state.particles = list;
+  }
+
+  function updateParticles(dt) {
+    if (!state.particles.length) return;
+    const rp = state.bounded ? roomPolygon() : null;
+    const bb = worldBounds(60);
+    for (const p of state.particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < bb.minX || p.x > bb.maxX || p.y < bb.minY || p.y > bb.maxY ||
+          (rp && !pointInPoly(p.x, p.y, rp))) {
+        let nx = bb.minX + Math.random() * (bb.maxX - bb.minX);
+        let ny = bb.minY + Math.random() * (bb.maxY - bb.minY);
+        if (rp && !pointInPoly(nx, ny, rp)) { nx = 0; ny = 0; }
+        p.x = nx;
+        p.y = ny;
+      }
+    }
+  }
+
+  function gasTint() {
+    if (state.medium.mode === 'custom') {
+      const gas = GASES[state.medium.gas] || GASES.air;
+      return gas.tint;
+    }
+    return [135, 190, 255];
+  }
+
+  /* =========================================================
+     drawing
+     ========================================================= */
+  function visibleInv() {
+    return 1 / Math.max(0.001, state.view.scale);
+  }
+
+  /* visible region in world coordinates (used for infinite backdrop & particles) */
+  function visibleWorldRect(pad = 0) {
+    const v = state.view;
+    const s = Math.max(0.001, v.scale);
+    return {
+      minX: (-(v.cw / 2) - v.ox) / s - pad,
+      maxX: ((v.cw / 2) - v.ox) / s + pad,
+      minY: (-(v.ch / 2) - v.oy) / s - pad,
+      maxY: ((v.ch / 2) - v.oy) / s + pad
+    };
+  }
+
+  function worldBounds(pad = 0) {
+    if (state.bounded) {
+      const bb = localBBox(roomPolygon());
+      return { minX: bb.minX - pad, maxX: bb.maxX + pad, minY: bb.minY - pad, maxY: bb.maxY + pad };
+    }
+    return visibleWorldRect(pad);
+  }
+
+  function applyView() {
+    const v = state.view;
+    v.scale = v.fitScale * v.zoom;
+    state.staticDirty = true;
+    state.beamsDirty = true;
+  }
+
+  function resetView() {
+    const v = state.view;
+    v.zoom = 1;
+    v.ox = 0;
+    v.oy = 0;
+    applyView();
+  }
+
+  function zoomAt(clientX, clientY, factor) {
+    const rect = canvas.getBoundingClientRect();
+    const v = state.view;
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
+    const wx = (mx - v.cw / 2 - v.ox) / Math.max(0.001, v.scale);
+    const wy = (my - v.ch / 2 - v.oy) / Math.max(0.001, v.scale);
+    v.zoom = clamp(v.zoom * factor, 0.15, 12);
+    v.scale = v.fitScale * v.zoom;
+    /* keep the world point under the cursor pinned */
+    v.ox = mx - v.cw / 2 - wx * v.scale;
+    v.oy = my - v.ch / 2 - wy * v.scale;
+    state.staticDirty = true;
+    state.beamsDirty = true;
+  }
+
+  function renderStaticLayers() {
+    const { cw, ch, dpr, scale } = state.view;
+    if (cw < 2 || ch < 2) return;
+    const pxW = Math.max(1, Math.floor(cw * dpr));
+    const pxH = Math.max(1, Math.floor(ch * dpr));
+    if (bgLayer.width !== pxW || bgLayer.height !== pxH) {
+      bgLayer.width = pxW;
+      bgLayer.height = pxH;
+      wallLayer.width = pxW;
+      wallLayer.height = pxH;
+    }
+
+    try {
+      ctx = bgCtx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.save();
+      ctx.translate(cw / 2 + state.view.ox, ch / 2 + state.view.oy);
+      ctx.scale(scale, scale);
+      if (state.bounded) ctx.clip(pathFromPoints(roomPolygon()));
+      drawRoomInterior(scale);
+      ctx.restore();
+
+      ctx = wallCtx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+      if (state.bounded && state.showWalls) {
+        ctx.save();
+        ctx.translate(cw / 2 + state.view.ox, ch / 2 + state.view.oy);
+        ctx.scale(scale, scale);
+        drawWalls(roomPolygon());
+        ctx.restore();
+      }
+
+      state.staticDirty = false;
+    } finally {
+      /* always restore the main context, even if a draw call throws */
+      ctx = mainCtx;
+    }
+  }
+
+  function draw() {
+    const { cw, ch, dpr, scale } = state.view;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+
+    /* page background */
+    const bg = ctx.createRadialGradient(cw * 0.5, ch * 0.42, 20, cw * 0.5, ch * 0.42, Math.max(cw, ch) * 0.78);
+    bg.addColorStop(0, '#0d141f');
+    bg.addColorStop(0.55, '#080c12');
+    bg.addColorStop(1, '#05070a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, cw, ch);
+
+    ctx.drawImage(bgLayer, 0, 0, cw, ch);
+
+    ctx.save();
+    ctx.translate(cw / 2 + state.view.ox, ch / 2 + state.view.oy);
+    ctx.scale(scale, scale);
+
+    drawParticles();
+
+    /* object bodies */
+    for (const obj of state.objects) {
+      if (obj.type === 'shape') drawShapeObject(obj);
+    }
+
+    /* beams (cached layer, only re-rendered when the scene changes) */
+    if (state.beamsDirty) renderBeamLayer();
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(beamLayer, 0, 0, cw, ch);
+    ctx.restore();
+
+    /* emitters */
+    for (const obj of state.objects) {
+      if (obj.type === 'emitter') drawEmitter(obj);
+    }
+
+    /* selection overlay (under walls) */
+    drawSelection();
+
+    ctx.restore();
+
+    /* cached walls sit above the scene, exactly like a physical frame */
+    ctx.drawImage(wallLayer, 0, 0, cw, ch);
+  }
+
+  function drawRoomInterior(scale) {
+    /* cover the whole visible region: infinite backdrop when unbounded,
+       still fills the wall frame when bounded */
+    const vr = visibleWorldRect(160);
+    const cx = (vr.minX + vr.maxX) / 2;
+    const cy = (vr.minY + vr.maxY) / 2;
+    const rw = (vr.maxX - vr.minX) / 2;
+    const rh = (vr.maxY - vr.minY) / 2;
+    const g = ctx.createRadialGradient(cx - rw * 0.15, cy - rh * 0.2, 20, cx, cy, Math.max(rw, rh) * 1.1);
+    if (state.medium.mode === 'vacuum') {
+      g.addColorStop(0, '#0b121a');
+      g.addColorStop(0.6, '#080d13');
+      g.addColorStop(1, '#05080c');
+    } else {
+      g.addColorStop(0, '#0a141c');
+      g.addColorStop(0.6, '#071018');
+      g.addColorStop(1, '#05090e');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(vr.minX, vr.minY, vr.maxX - vr.minX, vr.maxY - vr.minY);
+
+    /* subtle technical grid */
+    ctx.save();
+    ctx.strokeStyle = 'rgba(123,214,255,.042)';
+    ctx.lineWidth = 0.55 / scale;
+    const step = 50;
+    ctx.beginPath();
+    for (let x = Math.floor(vr.minX / step) * step; x <= vr.maxX; x += step) {
+      ctx.moveTo(x, vr.minY);
+      ctx.lineTo(x, vr.maxY);
+    }
+    for (let y = Math.floor(vr.minY / step) * step; y <= vr.maxY; y += step) {
+      ctx.moveTo(vr.minX, y);
+      ctx.lineTo(vr.maxX, y);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,199,107,.05)';
+    ctx.lineWidth = 0.8 / scale;
+    ctx.beginPath();
+    ctx.moveTo(0, vr.minY); ctx.lineTo(0, vr.maxY);
+    ctx.moveTo(vr.minX, 0); ctx.lineTo(vr.maxX, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    if (!state.particles.length) return;
+    const tint = gasTint();
+    const t = state.time;
+    ctx.save();
+    for (const p of state.particles) {
+      const a = p.a * (0.55 + 0.45 * Math.sin(t * 1.6 + p.phase));
+      ctx.fillStyle = `rgba(${tint[0]},${tint[1]},${tint[2]},${a})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawShapeObject(obj) {
+    const inv = visibleInv();
+    ctx.save();
+    ctx.translate(obj.x, obj.y);
+    ctx.rotate(obj.rot);
+
+    const outer = pathFromPoints(obj.localPts);
+    const inner = (obj.hollow && obj.innerLocal) ? pathFromPoints(obj.innerLocal) : null;
+    let fillPath = outer;
+    if (inner) {
+      fillPath = new Path2D();
+      fillPath.addPath(outer);
+      fillPath.addPath(inner);
+    }
+    const rule = inner ? 'evenodd' : 'nonzero';
+
+    if (obj.material === 'glass') {
+      const radius = Math.max(20, Math.hypot(obj.w, obj.h) * 0.52);
+      const g = ctx.createRadialGradient(-obj.w * 0.18, -obj.h * 0.22, 2, 0, 0, radius);
+      g.addColorStop(0, 'rgba(142,220,255,.30)');
+      g.addColorStop(0.42, 'rgba(88,174,232,.16)');
+      g.addColorStop(0.78, 'rgba(44,112,170,.08)');
+      g.addColorStop(1, 'rgba(22,60,98,.04)');
+      ctx.fillStyle = g;
+      ctx.fill(fillPath, rule);
+
+      /* diagonal sheen */
+      ctx.save();
+      ctx.clip(fillPath, rule);
+      const sg = ctx.createLinearGradient(-obj.w * 0.5, -obj.h * 0.5, obj.w * 0.45, obj.h * 0.55);
+      sg.addColorStop(0, 'rgba(255,255,255,0)');
+      sg.addColorStop(0.42, 'rgba(255,255,255,.06)');
+      sg.addColorStop(0.5, 'rgba(220,250,255,.13)');
+      sg.addColorStop(0.56, 'rgba(255,255,255,.02)');
+      sg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(-obj.w, -obj.h, obj.w * 2, obj.h * 2);
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(106,205,255,.24)';
+      ctx.lineWidth = 5 * inv;
+      ctx.stroke(outer);
+      ctx.strokeStyle = 'rgba(165,232,255,.85)';
+      ctx.lineWidth = 1.45 * inv;
+      ctx.stroke(outer);
+      if (inner) {
+        ctx.strokeStyle = 'rgba(150,225,255,.65)';
+        ctx.lineWidth = 1.2 * inv;
+        ctx.stroke(inner);
+      }
+    } else if (obj.material === 'mirror') {
+      const g = ctx.createLinearGradient(0, -obj.h / 2, 0, obj.h / 2);
+      g.addColorStop(0, '#f6fbff');
+      g.addColorStop(0.18, '#d3e2ef');
+      g.addColorStop(0.5, '#95a9bc');
+      g.addColorStop(0.82, '#c7d8e6');
+      g.addColorStop(1, '#7e93a7');
+      ctx.fillStyle = g;
+      ctx.fill(fillPath, rule);
+
+      ctx.strokeStyle = 'rgba(230,248,255,.28)';
+      ctx.lineWidth = 5 * inv;
+      ctx.stroke(outer);
+      ctx.strokeStyle = 'rgba(238,250,255,.95)';
+      ctx.lineWidth = 1.25 * inv;
+      ctx.stroke(outer);
+      if (inner) {
+        ctx.strokeStyle = 'rgba(220,240,255,.75)';
+        ctx.lineWidth = 1.1 * inv;
+        ctx.stroke(inner);
+      }
+      /* front bevel */
+      ctx.strokeStyle = 'rgba(255,255,255,.65)';
+      ctx.lineWidth = 1.2 * inv;
+      ctx.beginPath();
+      ctx.moveTo(-obj.w / 2, -obj.h / 2);
+      ctx.lineTo(obj.w / 2, -obj.h / 2);
+      ctx.stroke();
+    } else {
+      const g = ctx.createLinearGradient(0, -obj.h / 2, 0, obj.h / 2);
+      g.addColorStop(0, '#6d4b30');
+      g.addColorStop(0.35, '#573a24');
+      g.addColorStop(0.7, '#452d1b');
+      g.addColorStop(1, '#332114');
+      ctx.fillStyle = g;
+      ctx.fill(fillPath, rule);
+
+      ctx.save();
+      ctx.clip(fillPath, rule);
+      ctx.strokeStyle = 'rgba(25,13,6,.42)';
+      ctx.lineWidth = 1 * inv;
+      const rows = Math.max(2, Math.min(9, Math.round(obj.h / 22)));
+      for (let i = 0; i < rows; i++) {
+        const y = -obj.h / 2 + obj.h * (i + 0.5) / rows;
+        ctx.beginPath();
+        ctx.moveTo(-obj.w * 0.58, y);
+        ctx.bezierCurveTo(
+          -obj.w * 0.22, y - 2.5,
+          obj.w * 0.16, y + 2.8,
+          obj.w * 0.58, y - 0.8
+        );
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(210,160,110,.12)';
+      for (let i = 0; i < rows; i++) {
+        const y = -obj.h / 2 + obj.h * (i + 0.35) / rows;
+        ctx.beginPath();
+        ctx.moveTo(-obj.w * 0.5, y);
+        ctx.lineTo(obj.w * 0.5, y + 1.4);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(196,139,88,.68)';
+      ctx.lineWidth = 1.25 * inv;
+      ctx.stroke(outer);
+      if (inner) {
+        ctx.strokeStyle = 'rgba(196,139,88,.55)';
+        ctx.stroke(inner);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawBeams() {
+    const segs = state.segments;
+    const n = segs.length;
+    if (!n) return;
+    /* Additive blending ("lighter") costs a lot once there are thousands of
+       segments, and multiple wide passes multiply it. Above a budget we switch
+       to a single-pass, quantised, source-over draw: same coverage, ~40x faster. */
+    /* keep the threshold constant so the style never pops mid-interaction */
+    const budget = 1300;
+    const heavy = n > budget;
+    const levels = heavy ? 4 : 12;
+
+    const buckets = new Map();
+    for (let i = 0; i < n; i++) {
+      const s = segs[i];
+      const q = heavy
+        ? clamp(Math.ceil(s.intensity * levels), 1, levels)
+        : clamp(Math.round(s.intensity * levels), 1, levels);
+      const key = s.color + '|' + q;
+      let path = buckets.get(key);
+      if (!path) {
+        path = new Path2D();
+        buckets.set(key, path);
+      }
+      path.moveTo(s.x1, s.y1);
+      path.lineTo(s.x2, s.y2);
+    }
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (!heavy) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (const [key, path] of buckets) {
+        const sep = key.lastIndexOf('|');
+        const color = key.slice(0, sep);
+        const q = Number(key.slice(sep + 1)) / 12;
+        const rgb = hexToRgb(color);
+        const glow = 0.012 + 0.085 * Math.pow(q, 1.2);
+        const mid = 0.018 + 0.16 * Math.pow(q, 1.25);
+        const core = 0.025 + 0.72 * Math.pow(q, 1.55);
+        const tint = 0.03 + 0.62 * Math.pow(q, 1.2);
+        if (q > 0.2) {
+          ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${glow})`;
+          ctx.lineWidth = 9;
+          ctx.stroke(path);
+        }
+        ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${mid})`;
+        ctx.lineWidth = 3.4;
+        ctx.stroke(path);
+        ctx.strokeStyle = `rgba(255,255,255,${core})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke(path);
+        if (q > 0.2) {
+          ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${tint})`;
+          ctx.lineWidth = 2.2;
+          ctx.stroke(path);
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    /* soft halo only while the count still allows it */
+    const halo = n <= 4200;
+    if (halo) {
+      for (const [key, path] of buckets) {
+        const sep = key.lastIndexOf('|');
+        const q = Number(key.slice(sep + 1));
+        if (q < 3) continue;
+        const rgb = hexToRgb(key.slice(0, sep));
+        ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.10)`;
+        ctx.lineWidth = 6;
+        ctx.stroke(path);
+      }
+    }
+    for (const [key, path] of buckets) {
+      const sep = key.lastIndexOf('|');
+      const q = Number(key.slice(sep + 1));
+      const rgb = hexToRgb(key.slice(0, sep));
+      ctx.strokeStyle = q >= 3
+        ? `rgba(255,250,235,${0.44 + 0.05 * q})`
+        : `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${0.10 + 0.06 * q})`;
+      ctx.lineWidth = q >= 3 ? 1.35 : 1;
+      ctx.stroke(path);
+    }
+    ctx.restore();
+  }
+
+  function renderBeamLayer() {
+    const { cw, ch, dpr, scale } = state.view;
+    if (cw < 2 || ch < 2) return;
+    const pxW = Math.max(1, Math.floor(cw * dpr));
+    const pxH = Math.max(1, Math.floor(ch * dpr));
+    if (beamLayer.width !== pxW || beamLayer.height !== pxH) {
+      beamLayer.width = pxW;
+      beamLayer.height = pxH;
+    }
+    const prev = ctx;
+    ctx = beamCtx;
+    try {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.save();
+      ctx.translate(cw / 2 + state.view.ox, ch / 2 + state.view.oy);
+      ctx.scale(scale, scale);
+      if (state.bounded) ctx.clip(pathFromPoints(roomPolygon()));
+      drawBeams();
+      drawFlashes();
+      ctx.restore();
+      state.beamsDirty = false;
+    } finally {
+      /* never leave the global context pointing at the offscreen layer */
+      ctx = prev;
+    }
+  }
+
+  function drawFlashes() {
+    if (!state.flashes.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const f of state.flashes) {
+      const rgb = hexToRgb(f.color);
+      const r = 7 + 8 * clamp(f.intensity, 0, 1);
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+      g.addColorStop(0, `rgba(255,255,255,${0.18 * f.intensity})`);
+      g.addColorStop(0.35, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${0.16 * f.intensity})`);
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function emitterHandlePos(obj) {
+    const rad = obj.angle * D2R;
+    return { x: obj.x + Math.cos(rad) * 66, y: obj.y - Math.sin(rad) * 66 };
+  }
+
+  function drawEmitter(obj) {
+    const inv = visibleInv();
+    const selected = obj.id === state.selectedId;
+    const rgb = hexToRgb(obj.color);
+    const glowR = selected ? 44 : 34;
+    const g = ctx.createRadialGradient(obj.x, obj.y, 0, obj.x, obj.y, glowR);
+    g.addColorStop(0, `rgba(255,255,248,${selected ? 0.95 : 0.8})`);
+    g.addColorStop(0.16, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${selected ? 0.62 : 0.45})`);
+    g.addColorStop(0.48, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.12)`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(obj.x, obj.y, glowR, 0, TAU);
+    ctx.fill();
+
+    ctx.fillStyle = '#fffdf4';
+    ctx.beginPath();
+    ctx.arc(obj.x, obj.y, selected ? 4.6 : 3.6, 0, TAU);
+    ctx.fill();
+
+    ctx.strokeStyle = obj.color;
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 1.4 * inv;
+    ctx.beginPath();
+    ctx.arc(obj.x, obj.y, selected ? 9 : 7, 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    /* direction nub */
+    const rad = obj.angle * D2R;
+    const ux = Math.cos(rad), uy = -Math.sin(rad);
+    ctx.fillStyle = obj.color;
+    ctx.beginPath();
+    ctx.moveTo(obj.x + ux * 14, obj.y + uy * 14);
+    ctx.lineTo(obj.x + ux * 7 - uy * 4, obj.y + uy * 7 + ux * 4);
+    ctx.lineTo(obj.x + ux * 7 + uy * 4, obj.y + uy * 7 - ux * 4);
+    ctx.closePath();
+    ctx.fill();
+
+    if (selected) {
+      const handle = emitterHandlePos(obj);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,199,107,.65)';
+      ctx.lineWidth = 1.2 * inv;
+      ctx.setLineDash([4 * inv, 4 * inv]);
+      ctx.beginPath();
+      ctx.moveTo(obj.x, obj.y);
+      ctx.lineTo(handle.x, handle.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#0c1118';
+      ctx.strokeStyle = '#ffc76b';
+      ctx.lineWidth = 1.6 * inv;
+      ctx.beginPath();
+      ctx.arc(handle.x, handle.y, 5 * inv, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+
+      if (obj.count > 1 && obj.spread > 0) {
+        ctx.strokeStyle = 'rgba(255,199,107,.22)';
+        ctx.lineWidth = 1 * inv;
+        ctx.setLineDash([3 * inv, 5 * inv]);
+        const half = obj.spread / 2;
+        for (const a of [rad - half * D2R, rad + half * D2R]) {
+          ctx.beginPath();
+          ctx.moveTo(obj.x, obj.y);
+          ctx.lineTo(obj.x + Math.cos(a) * 108, obj.y - Math.sin(a) * 108);
+          ctx.stroke();
+        }
+        const rArc = 46;
+        ctx.beginPath();
+        ctx.arc(obj.x, obj.y, rArc, -(rad + half * D2R), -(rad - half * D2R));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawSelection() {
+    const obj = getSelected();
+    if (!obj) return;
+    const inv = visibleInv();
+    const t = state.time;
+    ctx.save();
+
+    if (obj.type === 'emitter') {
+      ctx.strokeStyle = 'rgba(255,199,107,.6)';
+      ctx.lineWidth = 1.2 * inv;
+      ctx.setLineDash([4 * inv, 4 * inv]);
+      ctx.beginPath();
+      ctx.arc(obj.x, obj.y, 16, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      return;
+    }
+
+    const outerPath = pathFromPoints(obj.worldPts);
+    ctx.strokeStyle = 'rgba(255,199,107,.52)';
+    ctx.lineWidth = 1.25 * inv;
+    ctx.setLineDash([5 * inv, 5 * inv]);
+    ctx.lineDashOffset = -t * 12 * inv;
+    ctx.stroke(outerPath);
+    if (obj.hollow && obj.innerWorld) {
+      ctx.strokeStyle = 'rgba(255,199,107,.26)';
+      ctx.stroke(pathFromPoints(obj.innerWorld));
+    }
+    ctx.setLineDash([]);
+
+    const bb = localBBox(obj.localPts);
+    if (obj.shape === 'polygon') {
+      for (const wp of obj.worldPts) {
+        ctx.fillStyle = '#0b1017';
+        ctx.strokeStyle = 'rgba(255,199,107,.95)';
+        ctx.lineWidth = 1.5 * inv;
+        ctx.beginPath();
+        ctx.arc(wp.x, wp.y, 4.6 * inv, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else {
+      const corners = [
+        { x: bb.minX, y: bb.minY }, { x: bb.maxX, y: bb.minY },
+        { x: bb.maxX, y: bb.maxY }, { x: bb.minX, y: bb.maxY }
+      ];
+      for (const c of corners) {
+        const wp = toWorld(obj, c);
+        ctx.fillStyle = '#0b1017';
+        ctx.strokeStyle = 'rgba(255,199,107,.9)';
+        ctx.lineWidth = 1.3 * inv;
+        ctx.beginPath();
+        const s = 3.6 * inv;
+        ctx.rect(wp.x - s, wp.y - s, s * 2, s * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    const top = toWorld(obj, { x: 0, y: bb.minY });
+    const rotPos = toWorld(obj, { x: 0, y: bb.minY - 30 * inv });
+    ctx.strokeStyle = 'rgba(255,199,107,.42)';
+    ctx.lineWidth = 1 * inv;
+    ctx.beginPath();
+    ctx.moveTo(top.x, top.y);
+    ctx.lineTo(rotPos.x, rotPos.y);
+    ctx.stroke();
+    ctx.fillStyle = '#0b1017';
+    ctx.strokeStyle = 'rgba(255,199,107,.9)';
+    ctx.lineWidth = 1.4 * inv;
+    ctx.beginPath();
+    ctx.arc(rotPos.x, rotPos.y, 4.5 * inv, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawWalls(rp) {
+    const outer = insetPolygon(rp, -WALL);
+    const wallPath = new Path2D();
+    wallPath.addPath(pathFromPoints(rp));
+    wallPath.addPath(pathFromPoints(outer));
+
+    ctx.save();
+    const g = ctx.createLinearGradient(0, -450, 0, 450);
+    g.addColorStop(0, '#2b1d12');
+    g.addColorStop(0.45, '#3d2a1a');
+    g.addColorStop(1, '#24170e');
+    ctx.fillStyle = g;
+    ctx.fill(wallPath, 'evenodd');
+
+    /* plank joints */
+    ctx.save();
+    ctx.clip(wallPath, 'evenodd');
+    ctx.strokeStyle = 'rgba(12,7,3,.55)';
+    ctx.lineWidth = 1.3;
+    const step = 68;
+    for (let i = 0; i < rp.length; i++) {
+      const a = rp[i], b = rp[(i + 1) % rp.length];
+      const ex = b.x - a.x, ey = b.y - a.y;
+      const len = Math.hypot(ex, ey);
+      if (len < 0.01) continue;
+      const ux = ex / len, uy = ey / len;
+      let nx = -uy, ny = ux;
+      /* outward is opposite of room interior; room polygon is clockwise in screen coords */
+      const testX = (a.x + b.x) / 2 + nx * (WALL + 6);
+      const testY = (a.y + b.y) / 2 + ny * (WALL + 6);
+      if (pointInPoly(testX, testY, rp)) { nx = -nx; ny = -ny; }
+      const count = Math.max(1, Math.floor(len / step));
+      for (let k = 0; k <= count; k++) {
+        const t = k / count;
+        const px = a.x + ex * t;
+        const py = a.y + ey * t;
+        ctx.beginPath();
+        ctx.moveTo(px + nx * 1.5, py + ny * 1.5);
+        ctx.lineTo(px + nx * WALL, py + ny * WALL);
+        ctx.stroke();
+      }
+    }
+    /* grain */
+    ctx.strokeStyle = 'rgba(190,135,84,.09)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 5; i++) {
+      const off = 3 + i * 4.8;
+      ctx.beginPath();
+      for (let j = 0; j < outer.length; j++) {
+        const p = outer[j];
+        const q = outer[(j + 1) % outer.length];
+        const len = Math.hypot(q.x - p.x, q.y - p.y);
+        if (!len) continue;
+        const ux = (q.x - p.x) / len, uy = (q.y - p.y) / len;
+        let nx = -uy, ny = ux;
+        if (pointInPoly(p.x + nx * (WALL + 4), p.y + ny * (WALL + 4), rp)) { nx = -nx; ny = -ny; }
+        const px = p.x - nx * off, py = p.y - ny * off;
+        if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* edges */
+    ctx.strokeStyle = 'rgba(255,213,165,.16)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke(pathFromPoints(rp));
+    ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke(pathFromPoints(outer));
+
+    /* inner edge glow */
+    ctx.strokeStyle = 'rgba(255,199,107,.08)';
+    ctx.lineWidth = 5;
+    ctx.stroke(pathFromPoints(rp));
+    ctx.restore();
+  }
+
+  function hexToRgb(hex) {
+    let h = String(hex).replace('#', '');
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const num = parseInt(h, 16);
+    return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+  }
+
+  /* =========================================================
+     view / resize
+     ========================================================= */
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    const cw = Math.max(1, Math.floor(rect.width));
+    const ch = Math.max(1, Math.floor(rect.height));
+    canvas.width = Math.floor(cw * dpr);
+    canvas.height = Math.floor(ch * dpr);
+    canvas.style.width = cw + 'px';
+    canvas.style.height = ch + 'px';
+
+    const cfg = ROOMS[state.roomShape];
+    const pad = state.roomShape === 'rect' ? 92 : 52;
+    const scale = Math.min(
+      (cw - 34) / (cfg.boundW + pad * 2),
+      (ch - 34) / (cfg.boundH + pad * 2)
+    );
+    state.view = {
+      cw, ch, dpr,
+      scale: clamp(scale, 0.18, 2.2),
+      fitScale: clamp(scale, 0.18, 2.2),
+      zoom: state.view.zoom || 1,
+      ox: state.view.ox || 0,
+      oy: state.view.oy || 0
+    };
+    state.view.scale = state.view.fitScale * state.view.zoom;
+    state.staticDirty = true;
+    state.beamsDirty = true;
+  }
+
+  function worldFromEvent(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const { cw, ch, scale, ox, oy } = state.view;
+    return {
+      x: (ev.clientX - rect.left - cw / 2 - ox) / scale,
+      y: (ev.clientY - rect.top - ch / 2 - oy) / scale
+    };
+  }
+
+  /* =========================================================
+     hit testing / interaction
+     ========================================================= */
+  function shapeHit(obj, x, y) {
+    const inv = visibleInv();
+    if (obj.hollow && obj.innerWorld && pointInPoly(x, y, obj.innerWorld)) {
+      return pointToPolyDistance(x, y, obj.worldPts) < 11 * inv ||
+             pointToPolyDistance(x, y, obj.innerWorld) < 11 * inv;
+    }
+    return pointInPoly(x, y, obj.worldPts) || pointToPolyDistance(x, y, obj.worldPts) < 9 * inv;
+  }
+
+  function pickObject(x, y) {
+    const inv = visibleInv();
+    for (let i = state.objects.length - 1; i >= 0; i--) {
+      const obj = state.objects[i];
+      if (obj.type === 'emitter') {
+        if (dist(x, y, obj.x, obj.y) < 19 * inv) return obj;
+      } else {
+        if (shapeHit(obj, x, y)) return obj;
+      }
+    }
+    return null;
+  }
+
+  function handleAt(obj, x, y) {
+    if (!obj) return null;
+    const inv = visibleInv();
+    const r = 10 * inv;
+    if (obj.type === 'emitter') {
+      const h = emitterHandlePos(obj);
+      if (dist(x, y, h.x, h.y) <= r) return { type: 'emitterAngle' };
+      return null;
+    }
+    const bb = localBBox(obj.localPts);
+    if (obj.shape === 'polygon') {
+      for (let i = 0; i < obj.worldPts.length; i++) {
+        const p = obj.worldPts[i];
+        if (dist(x, y, p.x, p.y) <= r) return { type: 'vertex', index: i };
+      }
+    } else {
+      const corners = [
+        { x: bb.minX, y: bb.minY }, { x: bb.maxX, y: bb.minY },
+        { x: bb.maxX, y: bb.maxY }, { x: bb.minX, y: bb.maxY }
+      ];
+      for (const c of corners) {
+        const wp = toWorld(obj, c);
+        if (dist(x, y, wp.x, wp.y) <= r) return { type: 'resize' };
+      }
+    }
+    const rp = toWorld(obj, { x: 0, y: bb.minY - 30 * inv });
+    if (dist(x, y, rp.x, rp.y) <= r) return { type: 'rotate' };
+    return null;
+  }
+
+  function onPointerDown(ev) {
+    if (ev.button !== undefined && ev.button !== 0) return;
+    canvas.setPointerCapture(ev.pointerId);
+    const p = worldFromEvent(ev);
+    hideStageHint();
+
+    if (state.tool !== 'select') {
+      addAt(state.tool, p.x, p.y);
+      return;
+    }
+
+    const sel = getSelected();
+    if (sel) {
+      const handle = handleAt(sel, p.x, p.y);
+      if (handle) {
+        startDrag(sel, handle, p);
+        return;
+      }
+    }
+
+    const hit = pickObject(p.x, p.y);
+    if (hit) {
+      if (hit.id !== state.selectedId) {
+        state.selectedId = hit.id;
+        syncSelection();
+      }
+      startDrag(hit, { type: 'move' }, p);
+    } else {
+      /* empty space: start panning the whole view */
+      state.selectedId = null;
+      startPan(ev);
+      syncSelection();
+    }
+  }
+
+  function startPan(ev) {
+    const v = state.view;
+    state.drag = {
+      mode: 'pan',
+      startClientX: ev.clientX,
+      startClientY: ev.clientY,
+      originOx: v.ox,
+      originOy: v.oy
+    };
+    canvas.style.cursor = 'grabbing';
+  }
+
+  function startDrag(obj, handle, p) {
+    const drag = {
+      mode: handle.type,
+      id: obj.id,
+      startX: p.x,
+      startY: p.y,
+      originX: obj.x,
+      originY: obj.y
+    };
+    if (handle.type === 'rotate') {
+      /* remember where the pointer started so grabbing the handle never jumps,
+         then let the handle track the cursor 1:1 around the object centre */
+      drag.startRot = obj.rot;
+      drag.startAngle = Math.atan2(-(p.y - obj.y), p.x - obj.x);
+    }
+    if (handle.type === 'vertex') drag.vertexIndex = handle.index;
+    state.drag = drag;
+    canvas.style.cursor = handle.type === 'move' ? 'grabbing' : 'crosshair';
+  }
+
+  function onPointerMove(ev) {
+    const p = worldFromEvent(ev);
+    const drag = state.drag;
+    if (!drag) {
+      updateCursor(p);
+      return;
+    }
+    if (drag.mode === 'pan') {
+      const v = state.view;
+      v.ox = drag.originOx + (ev.clientX - drag.startClientX);
+      v.oy = drag.originOy + (ev.clientY - drag.startClientY);
+      state.staticDirty = true;
+      state.beamsDirty = true;
+      return;
+    }
+    const obj = state.objects.find(o => o.id === drag.id);
+    if (!obj) { state.drag = null; return; }
+
+    if (drag.mode === 'move') {
+      const pos = clampToRoom(
+        drag.originX + (p.x - drag.startX),
+        drag.originY + (p.y - drag.startY),
+        12
+      );
+      obj.x = pos.x;
+      obj.y = pos.y;
+      rebuildObject(obj);
+      state.dirty = true;
+    } else if (drag.mode === 'rotate') {
+      const a = Math.atan2(-(p.y - obj.y), p.x - obj.x);
+      obj.rot = drag.startRot + (drag.startAngle - a);
+      obj.rot = ((obj.rot % TAU) + TAU) % TAU;
+      rebuildObject(obj);
+      state.dirty = true;
+    } else if (drag.mode === 'resize') {
+      const lp = toLocal(obj, p.x, p.y);
+      let nw = Math.max(24, Math.abs(lp.x) * 2);
+      let nh = Math.max(12, Math.abs(lp.y) * 2);
+      if (obj.shape === 'square' || obj.shape === 'circle') {
+        const s = Math.max(nw, nh);
+        nw = nh = s;
+      }
+      setObjectSize(obj, nw, nh, nw >= nh ? 'w' : 'h');
+      /* setObjectSize already syncs and marks dirty */
+    } else if (drag.mode === 'vertex') {
+      const lp = toLocal(obj, p.x, p.y);
+      if (obj.localPts[drag.vertexIndex]) {
+        obj.localPts[drag.vertexIndex] = { x: lp.x, y: lp.y };
+        recenterPolygon(obj);
+        rebuildObject(obj);
+        state.dirty = true;
+      }
+    } else if (drag.mode === 'emitterAngle') {
+      const a = Math.atan2(-(p.y - obj.y), p.x - obj.x) * R2D;
+      obj.angle = normDeg(a);
+      state.dirty = true;
+    }
+    syncSelection();
+  }
+
+  function onPointerUp(ev) {
+    if (state.drag) {
+      state.drag = null;
+      canvas.style.cursor = 'default';
+    }
+    try { canvas.releasePointerCapture(ev.pointerId); } catch (_) {}
+  }
+
+  function updateCursor(p) {
+    if (state.tool !== 'select') {
+      canvas.style.cursor = 'crosshair';
+      return;
+    }
+    const sel = getSelected();
+    if (sel && handleAt(sel, p.x, p.y)) {
+      canvas.style.cursor = 'crosshair';
+      return;
+    }
+    const hit = pickObject(p.x, p.y);
+    /* over an object: grab it; over empty space: grab the whole view */
+    canvas.style.cursor = 'grab';
+  }
+
+  /* =========================================================
+     UI sync
+     ========================================================= */
+  function updateStats() {
+    const beams = state.totalBeams;
+    $('#statBeams').textContent = beams;
+    $('#topBeams').textContent = beams;
+    $('#statSegments').textContent = state.segments.length;
+    $('#statBounces').textContent = state.bounces;
+    $('#statusText').textContent = `介质：${mediumName()} · 边界：${state.bounded ? ROOMS[state.roomShape].label : '开放'} · 缩放 ${Math.round(state.view.zoom * 100)}% · 光束 ${beams}`;
+  }
+
+  function syncEnvironment() {
+    const n = gasIndex();
+    const label = mediumName();
+    $('#topMedium').textContent = label;
+    $('#envN').textContent = 'n = ' + n.toFixed(5);
+    $('#topIor').textContent = n.toFixed(5);
+    $('#stageBadge').textContent = `${label} · n=${n.toFixed(5)}`;
+    $$('#mediumSeg button').forEach(b => b.classList.toggle('active', b.dataset.medium === state.medium.mode));
+    $('#customGas').classList.toggle('hidden', state.medium.mode !== 'custom');
+    $('#gasSelect').value = state.medium.gas;
+    $('#pressureRange').value = state.medium.pressure;
+    $('#pressureOut').textContent = state.medium.pressure.toFixed(1) + ' atm';
+
+    const gas = GASES[state.medium.gas] || GASES.air;
+    if (state.medium.mode === 'vacuum') {
+      $('#mediumHint').textContent = '真空 · 没有介质粒子，光速最快，光束笔直传播。';
+    } else if (state.medium.mode === 'air') {
+      $('#mediumHint').textContent = '空气 · 1 atm，含微量介质粒子，n = 1.00029。';
+    } else {
+      $('#mediumHint').textContent = `${gas.label} · ${state.medium.pressure.toFixed(1)} atm，按压强缩放折射率。`;
+    }
+
+    $$('#roomShapeGrid button').forEach(b => b.classList.toggle('active', b.dataset.room === state.roomShape));
+    $('#wallFrameToggle').checked = state.showWalls;
+    $('#boundedToggle').checked = state.bounded;
+    /* 木框只在有边界时才有意义 */
+    $('#wallFrameToggle').disabled = !state.bounded;
+    const wfRow = $('#wallFrameToggle').closest('.switch-row');
+    if (wfRow) wfRow.classList.toggle('is-disabled', !state.bounded);
+  }
+
+  function syncSelection() {
+    const obj = getSelected();
+    const has = !!obj;
+    $('#selEmpty').classList.toggle('hidden', has);
+    $('#selectedBody').classList.toggle('hidden', !has);
+    $('#selTitle').textContent = has ? objectTitle(obj) : '未选择对象';
+    $('#selId').textContent = has ? `ID ${String(obj.id).padStart(2, '0')} · 拖动编辑` : '点击画布中的物体';
+    $('#selBadge').textContent = has ? (obj.type === 'emitter' ? 'LIGHT' : MATERIALS[obj.material].short) : '—';
+    $('#selBadge').style.visibility = has ? 'visible' : 'hidden';
+
+    if (!has) return;
+
+    const shapeControls = $('#shapeControls');
+    const emitterControls = $('#emitterControls');
+    shapeControls.classList.toggle('hidden', obj.type !== 'shape');
+    emitterControls.classList.toggle('hidden', obj.type !== 'emitter');
+
+    $('#posXRange').value = Math.round(obj.x);
+    $('#posYRange').value = Math.round(obj.y);
+    $('#posXOut').textContent = Math.round(obj.x);
+    $('#posYOut').textContent = Math.round(obj.y);
+
+    if (obj.type === 'shape') {
+      $$('#materialSeg button').forEach(b => b.classList.toggle('active', b.dataset.mat === obj.material));
+      $$('#shapeGrid button').forEach(b => b.classList.toggle('active', b.dataset.shape === obj.shape));
+
+      const isSquare = obj.shape === 'square' || obj.shape === 'circle';
+      $('#heightField').classList.toggle('hidden', isSquare);
+      $('#widthLabel').textContent = obj.shape === 'square' ? '边长' :
+        obj.shape === 'circle' ? '直径' : '宽度';
+
+      $('#widthRange').value = Math.round(obj.w);
+      $('#heightRange').value = Math.round(obj.h);
+      $('#widthOut').textContent = Math.round(obj.w);
+      $('#heightOut').textContent = Math.round(obj.h);
+      $('#rotRange').value = Math.round(normDeg(obj.rot * R2D));
+      $('#rotOut').textContent = Math.round(normDeg(obj.rot * R2D)) + '°';
+      $('#hollowToggle').checked = obj.hollow;
+      $('#wallField').classList.toggle('hidden', !obj.hollow);
+      $('#wallRange').value = Math.round(obj.wall);
+      $('#wallOut').textContent = Math.round(obj.wall);
+      $('#iorField').classList.toggle('hidden', obj.material !== 'glass');
+      $('#iorRange').value = obj.ior;
+      $('#iorOut').textContent = obj.ior.toFixed(2);
+      $('#polyTools').classList.toggle('hidden', false);
+      $('#toPolyBtn').classList.toggle('hidden', obj.shape === 'polygon');
+      $('#resetPolyBtn').classList.toggle('hidden', obj.shape !== 'polygon');
+      $('#polyHint').textContent = obj.shape === 'polygon'
+        ? '拖动黄色顶点自由改形；顶点会自动重新居中。'
+        : '转为多边形后可直接拖动顶点，自由改变轮廓。';
+    } else {
+      const count = clamp(Math.round(obj.count), 1, 51);
+      $('#angleRange').value = Math.round(normDeg(obj.angle));
+      $('#angleOut').textContent = Math.round(normDeg(obj.angle)) + '°';
+      $('#countRange').value = count;
+      $('#countOut').textContent = count + ' 束';
+      $('#spreadRange').value = Math.round(obj.spread);
+      $('#spreadOut').textContent = Math.round(obj.spread) + '°';
+      $('#spreadRange').disabled = count < 2;
+      $('#spreadHint').textContent = count < 2
+        ? '单束模式：发散角暂不生效。把数量调到 2 束以上即可展开扇形光束。'
+        : `${count} 束光在 ${Math.round(obj.spread)}° 扇形内均匀展开。`;
+      $$('#colorSwatches .swatch').forEach(b => b.classList.toggle('active', b.dataset.color === obj.color));
+    }
+  }
+
+  function objectTitle(obj) {
+    if (obj.type === 'emitter') return `光点 · ${clamp(Math.round(obj.count), 1, 51)} 束`;
+    return `${MATERIALS[obj.material].label} · ${SHAPES[obj.shape]}`;
+  }
+
+  function setToolUI(tool) {
+    state.tool = tool;
+    $$('.tool').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+    canvas.style.cursor = tool === 'select' ? 'default' : 'crosshair';
+  }
+
+  function hideStageHint() {
+    const hint = $('#stageHint');
+    if (hint) hint.style.opacity = '0';
+  }
+
+  /* =========================================================
+     default scenes
+     ========================================================= */
+  function resetScene() {
+    state.roomShape = 'rect';
+    /* 默认是一整片开放空间：光线不被墙截断 */
+    state.bounded = false;
+    state.showWalls = false;
+    state.medium = { mode: 'vacuum', gas: 'air', pressure: 1 };
+    state.objects = [];
+    state.nextId = 1;
+    state.selectedId = null;
+    state.drag = null;
+    invalidateRoom();
+    roomPtsCache = null;
+
+    const emitter = newEmitter(-420, -120, { angle: 0, count: 1, spread: 24, color: '#ffc76b' });
+    const mirror = newShape('mirror', -110, -120, { shape: 'rect', w: 220, h: 16, rot: 45 * D2R });
+    const glass = newShape('glass', -20, 150, { shape: 'circle', w: 250, h: 250, ior: 1.52 });
+    const floorMirror = newShape('mirror', 110, 342, { shape: 'rect', w: 260, h: 14, rot: 0 });
+    const hollow = newShape('glass', 330, 80, {
+      shape: 'rect', w: 220, h: 220, rot: 8 * D2R, hollow: true, wall: 18, ior: 1.5
+    });
+    const wood = newShape('wood', -340, 200, { shape: 'rect', w: 150, h: 100, rot: -12 * D2R });
+
+    state.objects.push(emitter, mirror, glass, floorMirror, hollow, wood);
+    state.dirty = true;
+    state.totalBeams = 1;
+    state.bounces = 0;
+    state.segments = [];
+    state.flashes = [];
+    resize();
+    resetView();
+    resetParticles();
+    syncEnvironment();
+    syncSelection();
+    updateStats();
+    $('#statusText').textContent = '默认场景 · 真空 · 1 束光';
+    $('#stageHint').style.opacity = '1';
+    $('#inspector').classList.remove('open');
+  }
+
+  function loadShowcase() {
+    state.roomShape = 'ellipse';
+    /* 示例场景展示「有边界」的效果：椭圆房间 + 木框 */
+    state.bounded = true;
+    state.showWalls = true;
+    state.medium = { mode: 'air', gas: 'air', pressure: 1 };
+    state.objects = [];
+    state.nextId = 1;
+    state.selectedId = null;
+    state.drag = null;
+    invalidateRoom();
+
+    const e1 = newEmitter(-430, -120, { angle: 0, count: 9, spread: 28, color: '#ffc76b' });
+    const m1 = newShape('mirror', -90, -150, { shape: 'rect', w: 230, h: 16, rot: 48 * D2R });
+    const g1 = newShape('glass', 20, 130, { shape: 'circle', w: 230, h: 230, ior: 1.52 });
+    const g2 = newShape('glass', 300, 60, { shape: 'polygon', w: 230, h: 230, rot: 8 * D2R, hollow: true, wall: 18, ior: 1.55 });
+    const e2 = newEmitter(400, 230, { angle: 162, count: 5, spread: 18, color: '#7bd6ff' });
+    const m2 = newShape('mirror', 360, -250, { shape: 'rect', w: 220, h: 16, rot: -32 * D2R });
+    const w1 = newShape('wood', -360, 200, { shape: 'rect', w: 150, h: 95, rot: -14 * D2R });
+
+    state.objects.push(e1, m1, g1, g2, e2, m2, w1);
+    state.dirty = true;
+    resize();
+    resetView();
+    resetParticles();
+    syncEnvironment();
+    syncSelection();
+    $('#statusText').textContent = '示例场景 · 空气 · 14 束光';
+    hideStageHint();
+    $('#inspector').classList.remove('open');
+  }
+
+  /* =========================================================
+     UI events
+     ========================================================= */
+  function bindUI() {
+    $$('.tool').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setToolUI(btn.dataset.tool);
+        if (btn.dataset.tool === 'select') {
+          hideStageHint();
+        } else {
+          hideStageHint();
+        }
+      });
+    });
+
+    $('#resetBtn').addEventListener('click', resetScene);
+    $('#exampleBtn').addEventListener('click', loadShowcase);
+    $('#clearBtn').addEventListener('click', () => {
+      state.objects = [];
+      state.selectedId = null;
+      state.drag = null;
+      state.segments = [];
+      state.flashes = [];
+      state.bounces = 0;
+      state.totalBeams = 0;
+      state.dirty = true;
+      syncSelection();
+      updateStats();
+      $('#statusText').textContent = '已清空场景 · 可以开始添加光学元件';
+    });
+
+    $('#panelToggle').addEventListener('click', () => {
+      $('#inspector').classList.toggle('open');
+    });
+
+    $$('#mediumSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.medium.mode = btn.dataset.medium;
+        state.dirty = true;
+        state.staticDirty = true;
+        resetParticles();
+        syncEnvironment();
+      });
+    });
+    $('#gasSelect').addEventListener('change', (e) => {
+      state.medium.gas = e.target.value;
+      state.dirty = true;
+      state.staticDirty = true;
+      resetParticles();
+      syncEnvironment();
+    });
+    $('#pressureRange').addEventListener('input', (e) => {
+      state.medium.pressure = Number(e.target.value);
+      state.dirty = true;
+      state.staticDirty = true;
+      resetParticles();
+      syncEnvironment();
+    });
+    $$('#roomShapeGrid button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.roomShape = btn.dataset.room;
+        invalidateRoom();
+        fitObjectsToRoom();
+        state.dirty = true;
+        state.staticDirty = true;
+        resetParticles();
+        resize();
+        syncEnvironment();
+        syncSelection();
+      });
+    });
+    $('#wallFrameToggle').addEventListener('change', (e) => {
+      state.showWalls = e.target.checked;
+      state.staticDirty = true;
+      syncEnvironment();
+    });
+    $('#boundedToggle').addEventListener('change', (e) => {
+      state.bounded = e.target.checked;
+      if (state.bounded) {
+        /* entering a finite room: pull scattered objects back inside */
+        state.showWalls = true;
+        fitObjectsToRoom();
+      }
+      state.dirty = true;
+      state.staticDirty = true;
+      state.beamsDirty = true;
+      resetParticles();
+      syncEnvironment();
+      syncSelection();
+    });
+
+    /* material + shape */
+    $$('#materialSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const obj = getSelected();
+        if (!obj || obj.type !== 'shape') return;
+        obj.material = btn.dataset.mat;
+        state.dirty = true;
+        syncSelection();
+      });
+    });
+    $$('#shapeGrid button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const obj = getSelected();
+        if (!obj || obj.type !== 'shape') return;
+        setShape(obj, btn.dataset.shape);
+      });
+    });
+
+    /* shape fields */
+    $('#widthRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj || obj.type !== 'shape') return;
+      setObjectSize(obj, Number(e.target.value), obj.h, 'w');
+    });
+    $('#heightRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj || obj.type !== 'shape') return;
+      setObjectSize(obj, obj.w, Number(e.target.value), 'h');
+    });
+    $('#rotRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj || obj.type !== 'shape') return;
+      obj.rot = Number(e.target.value) * D2R;
+      state.dirty = true;
+      syncSelection();
+    });
+    $('#hollowToggle').addEventListener('change', (e) => {
+      const obj = getSelected();
+      if (!obj || obj.type !== 'shape') return;
+      obj.hollow = e.target.checked;
+      rebuildObject(obj);
+      state.dirty = true;
+      syncSelection();
+    });
+    $('#wallRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj || obj.type !== 'shape') return;
+      obj.wall = Number(e.target.value);
+      rebuildObject(obj);
+      state.dirty = true;
+      syncSelection();
+    });
+    $('#iorRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj || obj.type !== 'shape') return;
+      obj.ior = Number(e.target.value);
+      state.dirty = true;
+      syncSelection();
+    });
+    $('#toPolyBtn').addEventListener('click', () => convertToPolygon(getSelected()));
+    $('#resetPolyBtn').addEventListener('click', () => resetPolygon(getSelected()));
+
+    /* emitter fields */
+    $('#angleRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj || obj.type !== 'emitter') return;
+      obj.angle = Number(e.target.value);
+      state.dirty = true;
+      syncSelection();
+    });
+    $$('#quickAngles button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const obj = getSelected();
+        if (!obj || obj.type !== 'emitter') return;
+        obj.angle = Number(btn.dataset.angle);
+        state.dirty = true;
+        syncSelection();
+      });
+    });
+    $('#countRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj || obj.type !== 'emitter') return;
+      obj.count = clamp(Number(e.target.value), 1, 51);
+      state.dirty = true;
+      syncSelection();
+    });
+    $('#spreadRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj || obj.type !== 'emitter') return;
+      obj.spread = Number(e.target.value);
+      state.dirty = true;
+      syncSelection();
+    });
+    $$('#colorSwatches .swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const obj = getSelected();
+        if (!obj || obj.type !== 'emitter') return;
+        obj.color = btn.dataset.color;
+        state.dirty = true;
+        syncSelection();
+      });
+    });
+
+    /* shared transform */
+    $('#posXRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj) return;
+      const p = clampToRoom(Number(e.target.value), obj.y, 10);
+      obj.x = p.x;
+      obj.y = p.y;
+      state.dirty = true;
+      syncSelection();
+    });
+    $('#posYRange').addEventListener('input', (e) => {
+      const obj = getSelected();
+      if (!obj) return;
+      const p = clampToRoom(obj.x, Number(e.target.value), 10);
+      obj.x = p.x;
+      obj.y = p.y;
+      state.dirty = true;
+      syncSelection();
+    });
+    $('#dupBtn').addEventListener('click', duplicateSelected);
+    $('#delBtn').addEventListener('click', deleteSelected);
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('pointerleave', () => {
+      if (!state.drag) canvas.style.cursor = 'default';
+    });
+
+    /* ---- wheel zoom (anchored at the cursor) ---- */
+    canvas.addEventListener('wheel', (ev) => {
+      ev.preventDefault();
+      const unit = ev.deltaMode === 1 ? 0.06 : (ev.deltaMode === 2 ? 0.9 : 0.0016);
+      const factor = Math.exp(-ev.deltaY * unit);
+      zoomAt(ev.clientX, ev.clientY, factor);
+      hideStageHint();
+    }, { passive: false });
+
+    /* double-click empty space: back to the fitted view */
+    canvas.addEventListener('dblclick', (ev) => {
+      const p = worldFromEvent(ev);
+      if (!pickObject(p.x, p.y)) resetView();
+    });
+
+    $('#fitViewBtn').addEventListener('click', resetView);
+
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea' || tag === 'button') return;
+      if (e.key === 'Escape') {
+        state.selectedId = null;
+        setToolUI('select');
+        syncSelection();
+        return;
+      }
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (state.selectedId != null) {
+          e.preventDefault();
+          deleteSelected();
+        }
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        duplicateSelected();
+        return;
+      }
+      const map = { v: 'select', l: 'emitter', m: 'mirror', g: 'glass', w: 'wood' };
+      const key = e.key.toLowerCase();
+      if (map[key] && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        setToolUI(map[key]);
+        return;
+      }
+      const obj = getSelected();
+      if (!obj) return;
+      const step = e.shiftKey ? 10 : 1;
+      let dx = 0, dy = 0;
+      if (e.key === 'ArrowLeft') dx = -step;
+      else if (e.key === 'ArrowRight') dx = step;
+      else if (e.key === 'ArrowUp') dy = -step;
+      else if (e.key === 'ArrowDown') dy = step;
+      if (dx || dy) {
+        e.preventDefault();
+        const p = clampToRoom(obj.x + dx, obj.y + dy, 10);
+        obj.x = p.x;
+        obj.y = p.y;
+        state.dirty = true;
+        syncSelection();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      resize();
+    });
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => resize()).observe(stage);
+    }
+  }
+
+  /* =========================================================
+     animation loop
+     ========================================================= */
+  function loop(ts) {
+    const t = ts / 1000;
+    if (!state.lastTs) state.lastTs = t;
+    let dt = t - state.lastTs;
+    dt = clamp(dt, 0, 0.05);
+    state.lastTs = t;
+    state.time += dt;
+
+    /* A single bad frame must never kill the loop — that used to look like
+       "the sandbox stopped responding after I touched something". */
+    try {
+      if (state.dirty) {
+        traceScene();
+        state.dirty = false;
+      }
+      if (state.staticDirty) renderStaticLayers();
+      updateParticles(dt);
+      draw();
+    } catch (err) {
+      ctx = mainCtx;
+      if (!state.loopErrorShown) {
+        state.loopErrorShown = true;
+        console.error('[lighttrace] frame error:', err);
+      }
+    }
+
+    state.fpsFrames++;
+    if (!state.fpsStart) state.fpsStart = ts;
+    if (ts - state.fpsStart > 600) {
+      state.fps = Math.round(state.fpsFrames * 1000 / (ts - state.fpsStart));
+      state.fpsFrames = 0;
+      state.fpsStart = ts;
+      $('#statFps').textContent = state.fps + ' FPS';
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* =========================================================
+     boot
+     ========================================================= */
+  bindUI();
+  resetScene();
+  resize();
+  state.dirty = true;
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
